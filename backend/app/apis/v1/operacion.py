@@ -9,8 +9,8 @@ from app.core import permissions as P
 from app.schemas.auth import UsuarioActualOut
 from app.schemas.common import CambioActivo, Pagina
 from app.schemas.operacion import (
-    BeneficiarioIn, BeneficiarioOut, EntregaEstadoIn, EntregaIn, EntregaOut, FeedbackGestionIn, FeedbackIn,
-    FeedbackOut, FiltroBeneficiarios, FiltroEntregas, FiltroFeedback, FiltroNecesidades, FiltroVoluntarios,
+    BeneficiarioIn, BeneficiarioOut, EntregaCreadaOut, EntregaEstadoIn, EntregaIn, EntregaOut, FechaEntregaOut,
+    FeedbackGestionIn, FeedbackIn, FeedbackOut, FiltroBeneficiarios, FiltroEntregas, FiltroFeedback, FiltroNecesidades, FiltroVoluntarios,
     NecesidadEdicionIn, NecesidadEstadoIn, NecesidadIn, NecesidadOut, VoluntarioIn, VoluntarioOut,
 )
 
@@ -119,9 +119,17 @@ def exportar_entregas(filtro: Annotated[FiltroEntregas, Query()], svc: EntregaSv
                     headers={"Content-Disposition": f'attachment; filename="entregas_{date.today().isoformat()}.csv"'})
 
 
-@entregas.post("", response_model=EntregaOut, status_code=201)
+@entregas.post("", response_model=EntregaCreadaOut, status_code=201,
+               summary="Registrar o programar una entrega (avisa si la fecha es feriado)")
 def crear_entrega(datos: EntregaIn, svc: EntregaSvc, actor: _perm(P.ENTREGAS_REGISTRAR)):
     return svc.crear(datos, actor)
+
+
+@entregas.get("/verificar-fecha", response_model=FechaEntregaOut,
+              summary="Consulta la API externa de feriados (Nager.Date): ¿la fecha es feriado?")
+def verificar_fecha_entrega(fecha: Annotated[date, Query(description="Fecha prevista de la entrega (AAAA-MM-DD)")],
+                            svc: EntregaSvc, actor: _perm(P.ENTREGAS_REGISTRAR)):
+    return svc.verificar_fecha(fecha)
 
 
 @entregas.get("/{id_entrega}", response_model=EntregaOut)

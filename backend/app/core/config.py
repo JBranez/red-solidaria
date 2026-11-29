@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_lock_minutes: int = 15
 
+    # --- Integración con la API pública de feriados (Nager.Date). Solo se envía el año y el país. ---
+    feriados_habilitado: bool = True
+    feriados_api_url: str = "https://date.nager.at/api/v3"
+    feriados_pais: str = "PE"
+    feriados_timeout_segundos: float = 3.0
+    feriados_cache_horas: int = 24
+
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"
@@ -54,6 +61,15 @@ class Settings(BaseSettings):
             )
         if "*" in self.cors_origins_list:
             raise ValueError("CORS_ORIGINS no puede ser '*': liste los orígenes permitidos.")
+        if self.feriados_habilitado:
+            if not self.feriados_api_url.lower().startswith("https://"):
+                raise ValueError("FERIADOS_API_URL debe usar HTTPS.")
+            if not (len(self.feriados_pais) == 2 and self.feriados_pais.isalpha()):
+                raise ValueError("FERIADOS_PAIS debe ser un código ISO de 2 letras (por ejemplo PE).")
+            if not (0.5 <= self.feriados_timeout_segundos <= 10):
+                raise ValueError("FERIADOS_TIMEOUT_SEGUNDOS debe estar entre 0,5 y 10.")
+            if not (1 <= self.feriados_cache_horas <= 168):
+                raise ValueError("FERIADOS_CACHE_HORAS debe estar entre 1 y 168.")
         return self
 
 

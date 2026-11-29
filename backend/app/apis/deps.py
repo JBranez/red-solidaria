@@ -11,6 +11,7 @@ from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.db.connection import open_connection
 from app.db.executor import Executor
+from app.integrations.feriados import ProveedorFeriados, proveedor_desde_config
 from app.repositories.catalogos import CatalogoRepository
 from app.repositories.finanzas import CampanaRepository, DonacionRepository, DonanteRepository, GastoRepository
 from app.repositories.operacion import (
@@ -102,8 +103,13 @@ def _voluntario_service(db: Db) -> VoluntarioService:
     return VoluntarioService(VoluntarioRepository(db))
 
 
-def _entrega_service(db: Db) -> EntregaService:
-    return EntregaService(EntregaRepository(db), AuditoriaRepository(db))
+def get_feriados(settings: Cfg) -> ProveedorFeriados:
+    """API externa de feriados (un único cliente con caché). Las pruebas la sustituyen con dependency_overrides."""
+    return proveedor_desde_config(settings)
+
+
+def _entrega_service(db: Db, feriados: Annotated[ProveedorFeriados, Depends(get_feriados)]) -> EntregaService:
+    return EntregaService(EntregaRepository(db), AuditoriaRepository(db), feriados)
 
 
 def _feedback_service(db: Db) -> FeedbackService:

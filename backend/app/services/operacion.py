@@ -1,9 +1,12 @@
 """Hogares, necesidades, voluntarios, entregas y retroalimentación."""
 from __future__ import annotations
 
+from datetime import date
+
 from app.core import permissions as P
 from app.core.errors import BusinessRuleError, ForbiddenError, NotFoundError
 from app.core.utils import to_csv
+from app.integrations.feriados import ProveedorFeriados, SinFeriados
 from app.repositories.operacion import (
     BeneficiarioRepository, EntregaRepository, FeedbackRepository, NecesidadRepository, VoluntarioRepository,
 )
@@ -11,8 +14,8 @@ from app.repositories.seguridad import AuditoriaRepository
 from app.schemas.auth import UsuarioActualOut
 from app.schemas.common import Pagina
 from app.schemas.operacion import (
-    BeneficiarioIn, BeneficiarioOut, EntregaEstadoIn, EntregaIn, EntregaOut, FeedbackGestionIn, FeedbackIn,
-    FeedbackOut, FiltroBeneficiarios, FiltroEntregas, FiltroFeedback, FiltroNecesidades, FiltroVoluntarios,
+    BeneficiarioIn, BeneficiarioOut, EntregaCreadaOut, EntregaEstadoIn, EntregaIn, EntregaOut, FechaEntregaOut,
+    FeedbackGestionIn, FeedbackIn, FeedbackOut, FiltroBeneficiarios, FiltroEntregas, FiltroFeedback, FiltroNecesidades, FiltroVoluntarios,
     NecesidadEdicionIn, NecesidadEstadoIn, NecesidadIn, NecesidadOut, VoluntarioIn, VoluntarioOut,
 )
 from app.services.base import a_pagina, existente, kwargs_filtro
@@ -106,8 +109,10 @@ COLUMNAS_ENTREGAS = [
 class EntregaService:
     """Autorización a nivel de dato: un voluntario solo ve y confirma las entregas ASIGNADAS a él."""
 
-    def __init__(self, repo: EntregaRepository, auditoria: AuditoriaRepository) -> None:
+    def __init__(self, repo: EntregaRepository, auditoria: AuditoriaRepository,
+                 feriados: ProveedorFeriados | None = None) -> None:
         self.repo, self.auditoria = repo, auditoria
+        self.feriados = feriados or SinFeriados()
 
     def listar(self, filtro: FiltroEntregas, actor: UsuarioActualOut) -> Pagina[EntregaOut]:
         if actor.tiene(P.ENTREGAS_LEER):
@@ -125,9 +130,25 @@ class EntregaService:
             raise NotFoundError("La entrega no existe.")  # 404 y no 403: no se revela que existe
         return EntregaOut.model_validate(fila)
 
-    def crear(self, datos: EntregaIn, actor: UsuarioActualOut) -> EntregaOut:
+    def crear(self, datos: EntregaIn, actor: UsuarioActualOut) -> EntregaCreadaOut:
         nuevo = self.repo.crear(**datos.model_dump(), id_actor=actor.id_usuario)
-        return EntregaOut.model_validate(existente(self.repo.obtener(nuevo), "La entrega"))
+        fila = existente(self.repo.obtener(nuevo), "La entrega")
+        # Advertir, no bloquear: la entrega ya está registrada; la API externa solo agrega un aviso.
+        advertencias = self._advertencias_de_fecha(datos) if datos.estado == "Programada" else []
+        return EntregaCreadaOut.model_validate({**fila, "advertencias": advertencias})
+
+    def verificar_fecha(self, fecha: date) -> FechaEntregaOut:
+        """Consulta (con caché) si la fecha es feriado en la API externa. Nunca lanza por fallos de la API."""
+        consulta = self.feriados.consultar(fecha)
+        return FechaEntregaOut(fecha=consulta.fecha, es_feriado=consulta.es_feriado, nombre=consulta.nombre,
+                               advertencias=consulta.advertencias, disponible=consulta.disponible,
+                               fuente=consulta.fuente)
+
+    def _advertencias_de_fecha(self, datos: EntregaIn) -> list[str]:
+        try:
+            return self.feriados.consultar(datos.fecha).advertencias
+        except Exception:  # noqa: BLE001 - un aviso opcional jamás debe romper el alta de una entrega
+            return []
 
     def cambiar_estado(self, id_entrega: int, datos: EntregaEstadoIn, actor: UsuarioActualOut) -> EntregaOut:
         if datos.estado in ("No realizada", "Anulada") and not (datos.motivo or "").strip():

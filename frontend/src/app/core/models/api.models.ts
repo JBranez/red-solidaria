@@ -84,6 +84,14 @@ export interface Entrega {
   id_campana: number; campana: string; categoria: string; id_beneficiario: number; hogar: string; id_sector: number; sector: string;
   integrantes_hogar: number; id_voluntario: number; voluntario: string; id_necesidad: number | null; creado_en: string;
 }
+/** Respuesta de POST /entregas: la entrega creada + advertencias no bloqueantes (p. ej. día feriado). */
+export interface EntregaCreada extends Entrega { advertencias: string[]; }
+/** Resultado de verificar una fecha contra la API externa de feriados (Nager.Date). */
+export interface FechaEntrega {
+  fecha: string; es_feriado: boolean; nombre: string | null; advertencias: string[];
+  /** false: la API externa no respondió; la operación continúa sin esta comprobación. */
+  disponible: boolean; fuente: string;
+}
 export interface Feedback {
   id_retroalimentacion: number; tipo: TipoFeedback; mensaje: string; calificacion: number | null; estado: EstadoFeedback; confidencial: boolean;
   id_beneficiario: number | null; hogar: string | null; id_entrega: number | null; id_campana: number | null; campana: string | null;
