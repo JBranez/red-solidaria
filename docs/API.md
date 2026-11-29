@@ -1,6 +1,6 @@
 # API REST
 
-Base: `/api/v1`. Documentación interactiva (solo fuera de producción): `/docs`. Generado desde el código; **74 operaciones**.
+Base: `/api/v1`. Documentación interactiva (solo fuera de producción): `/docs`. Generado desde el código; **75 operaciones**.
 
 | Método | Ruta | Descripción | Permiso requerido |
 |---|---|---|---|
@@ -39,8 +39,9 @@ Base: `/api/v1`. Documentación interactiva (solo fuera de producción): `/docs`
 | PUT | `/api/v1/donantes/{id_donante}` | Actualizar Donante | donantes:escribir |
 | PATCH | `/api/v1/donantes/{id_donante}/estado` | Estado Donante | donantes:escribir |
 | GET | `/api/v1/entregas` | Listar Entregas | entregas:leer, entregas:propias |
-| POST | `/api/v1/entregas` | Crear Entrega | entregas:registrar |
+| POST | `/api/v1/entregas` | Registrar o programar una entrega (**avisa si la fecha es feriado**, vía API externa) | entregas:registrar |
 | GET | `/api/v1/entregas/export` | Exportar entregas a CSV (queda en la bitácora) | reportes:exportar |
+| GET | `/api/v1/entregas/verificar-fecha` | Consulta la API externa de feriados (Nager.Date): ¿la fecha es feriado? | entregas:registrar |
 | GET | `/api/v1/entregas/{id_entrega}` | Obtener Entrega | entregas:leer, entregas:propias |
 | POST | `/api/v1/entregas/{id_entrega}/estado` | Entregada, no realizada o anulada | entregas:gestionar, entregas:propias |
 | GET | `/api/v1/feedback` | Listar Feedback | feedback:leer |
@@ -98,3 +99,21 @@ Base: `/api/v1`. Documentación interactiva (solo fuera de producción): `/docs`
 
 ## Exportaciones
 `GET /donaciones/export` y `GET /entregas/export` devuelven CSV UTF-8 con BOM, neutralizan la inyección de fórmulas (`=`, `+`, `-`, `@`) y **quedan registradas en la auditoría**.
+
+## Integración con una API externa: feriados públicos (Nager.Date)
+El backend **consume** la API pública `https://date.nager.at/api/v3/PublicHolidays/{año}/{país}` (sin clave) para advertir cuando una entrega se programa en día feriado. Es una **advertencia, no un bloqueo** (misma filosofía que la decisión 7 y 8).
+
+```
+Angular ──GET /entregas/verificar-fecha?fecha=2026-12-25──▶ FastAPI ──GET /PublicHolidays/2026/PE──▶ Nager.Date
+        ◀── {"es_feriado": true, "nombre": "Navidad", "advertencias": [...], "disponible": true, "fuente": "Nager.Date"} ──
+```
+
+| Aspecto | Comportamiento |
+|---|---|
+| Datos enviados | **Solo el año y el código de país.** Nunca datos de hogares, voluntarios ni usuarios. |
+| Rendimiento | Una llamada por año y por 24 h (caché en memoria); fallos se recuerdan 60 s. |
+| Resiliencia | Timeout de 3 s. Si la API cae: se usa la copia vencida (*stale-if-error*) o la operación sigue **sin** aviso (`disponible=false`). |
+| Seguridad | URL fija en configuración y solo HTTPS (no la elige el usuario → sin SSRF); sin redirecciones; solo se aceptan fechas desde el año anterior hasta dos años adelante. |
+| Respuesta de `POST /entregas` | Igual que antes **más** `advertencias: string[]` (vacío si no hay nada que avisar). Solo se consulta si la entrega es `Programada`. |
+| Configuración | `FERIADOS_HABILITADO`, `FERIADOS_API_URL`, `FERIADOS_PAIS`, `FERIADOS_TIMEOUT_SEGUNDOS`, `FERIADOS_CACHE_HORAS` (ver `.env.example`). |
+| Pruebas | `backend/tests/test_feriados.py` (30 casos) con transporte HTTP simulado: el CI nunca llama a Internet. |

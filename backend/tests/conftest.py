@@ -72,7 +72,8 @@ def fila_usuario(rol: str = "ADMIN", **extra: Any) -> dict[str, Any]:
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(_env_file=None, jwt_secret_key="s" * 48, db_app_password="pwd", app_env="test")
+    return Settings(_env_file=None, jwt_secret_key="s" * 48, db_app_password="pwd", app_env="test",
+                    feriados_habilitado=False)  # nunca se llama a la API externa en pruebas (se simula)
 
 
 @pytest.fixture

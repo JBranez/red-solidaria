@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, OnInit, output, signal } from '@angular/core';
 import { form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { toApiError } from '../../core/models/api-error';
-import { Beneficiario, Campana, Entrega, Necesidad, Voluntario } from '../../core/models/api.models';
+import { Beneficiario, Campana, Entrega, FechaEntrega, Necesidad, Voluntario } from '../../core/models/api.models';
 import { BeneficiarioService, CampanaService, EntregaService, NecesidadService, VoluntarioService } from '../../core/services/api.services';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -33,6 +33,12 @@ import { Campo, Modal } from '../../shared/ui';
           <div class="col-4"><rs-campo etiqueta="Cantidad" requerido [campo]="f.cantidad" ayuda="Unidades"><input class="form-control" type="number" [formField]="f.cantidad" /></rs-campo></div>
           <div class="col-4"><rs-campo etiqueta="Situación" requerido [campo]="f.estado"><select class="form-select" [formField]="f.estado"><option value="Entregada">Ya entregada</option><option value="Programada">Programar</option></select></rs-campo></div>
         </div>
+        @if (avisoFecha(); as aviso) {
+          <div class="alert alert-warning py-2 small d-flex gap-2 align-items-start" role="status" data-testid="aviso-feriado">
+            <i class="bi bi-calendar-x mt-1" aria-hidden="true"></i>
+            <div>{{ aviso }} <span class="text-body-secondary">Puede registrarla igualmente.</span></div>
+          </div>
+        }
         <rs-campo etiqueta="Detalle" ayuda="Qué se entregó (canasta, kit, abrigo…)." [campo]="f.detalle"><input class="form-control" [formField]="f.detalle" /></rs-campo>
       </form>
       <div pie class="modal-footer border-0"><button type="button" class="btn btn-light" (click)="cerrar.emit()">Cancelar</button><button type="submit" form="f-entrega" class="btn btn-primary" [disabled]="enviando()">{{ enviando() ? 'Guardando…' : 'Registrar' }}</button></div>
@@ -49,6 +55,7 @@ export class EntregaForm implements OnInit {
   private readonly necesidadApi = inject(NecesidadService);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly campanas = signal<Campana[]>([]);
   protected readonly hogares = signal<Beneficiario[]>([]);
@@ -76,8 +83,24 @@ export class EntregaForm implements OnInit {
   });
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** Resultado de la API externa de feriados para la fecha elegida (null = sin información o API no disponible). */
+  private readonly feriado = signal<FechaEntrega | null>(null);
+  protected readonly avisoFecha = computed(() => {
+    const r = this.feriado();
+    return r?.es_feriado ? (r.advertencias[0] ?? `El ${r.fecha} es feriado (${r.nombre}).`) : null;
+  });
 
   constructor() {
+    // API externa (Nager.Date, vía backend): al programar una entrega se avisa si la fecha es feriado. Advierte, no bloquea.
+    let enCurso: { unsubscribe(): void } | null = null;
+    this.destroyRef.onDestroy(() => enCurso?.unsubscribe());
+    effect(() => {
+      const { fecha, estado } = this.modelo();
+      enCurso?.unsubscribe();
+      if (estado !== 'Programada' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) { this.feriado.set(null); return; }
+      enCurso = this.api.verificarFecha(fecha).subscribe({ next: (r) => this.feriado.set(r), error: () => this.feriado.set(null) });
+    });
+
     // Al elegir hogar, se ofrecen sus necesidades abiertas (si el rol puede verlas) de la misma categoría que la campaña
     effect(() => {
       const hogar = this.modelo().id_beneficiario; const c = this.campana();
@@ -102,6 +125,7 @@ export class EntregaForm implements OnInit {
         fecha: m.fecha, cantidad: m.cantidad, estado: m.estado, detalle: aTexto(m.detalle), confirmar_repetida: confirmado,
       }));
       this.toast.ok(r.estado === 'Programada' ? 'Entrega programada.' : 'Entrega registrada.');
+      r.advertencias?.forEach((a) => this.toast.aviso(a));
       this.guardado.emit(r);
     }, this.confirm);
   }

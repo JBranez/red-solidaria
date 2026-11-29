@@ -13,6 +13,7 @@ Navegador ── Angular 22 (SPA, Signals, Signal Forms) ──HTTP /api/v1─�
 | `services` | Reglas de negocio y **autorización a nivel de dato** | Un voluntario solo ve *sus* entregas: el filtro se fuerza desde la sesión |
 | `repositories` | Un método por procedimiento, argumentos nombrados | Prohibido SQL embebido |
 | `db/executor.py` | **Único** punto que ejecuta SQL | Solo `usp_*`; parámetros enlazados (`@p = ?`); traduce errores del motor |
+| `integrations` | Clientes de **APIs externas** (hoy: feriados, Nager.Date) | Sin SQL; timeout, caché y degradación; solo HTTPS; se inyectan y se simulan en pruebas |
 | `core` | Configuración, seguridad (Argon2id, JWT), errores, utilidades | Sin dependencias de capas superiores |
 
 **Contrato SQL ↔ Python verificado sin base de datos:** `test_contrato_sql.py` analiza (AST) cada llamada de los repositorios y la compara con la firma real del procedimiento (existe, no sobran ni faltan parámetros, ninguno huérfano).

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import {
-  Auditoria, Beneficiario, Campana, Categoria, CierreCampana, Donacion, Donante, Entrega, Feedback, Gasto, Kpis, MatrizRoles,
+  Auditoria, Beneficiario, Campana, Categoria, CierreCampana, Donacion, Donante, Entrega, EntregaCreada, FechaEntrega, Feedback, Gasto, Kpis, MatrizRoles,
   MetodoPago, Necesidad, Pagina, PorCategoria, PorSector, PublicoCampana, PublicoResumen, Rol, Sector, SerieMensual, TopDonante,
   UsuarioAdmin, Voluntario,
 } from '../models/api.models';
@@ -114,7 +114,11 @@ export class VoluntarioService extends Recurso {
 export class EntregaService extends Recurso {
   protected readonly base = '/api/v1/entregas';
   listar(f?: Filtros): Observable<Pagina<Entrega>> { return this.lista(f); }
-  registrar(b: Cuerpo): Observable<Entrega> { return this.crear(b); }
+  registrar(b: Cuerpo): Observable<EntregaCreada> { return this.crear(b); }
+  /** Consulta a la API externa de feriados (a través del backend): ¿la fecha prevista es feriado? */
+  verificarFecha(fecha: string): Observable<FechaEntrega> {
+    return this.http.get<FechaEntrega>(`${this.base}/verificar-fecha`, { params: { fecha } });
+  }
   cambiarEstado(id: number, estado: string, motivo?: string, fecha?: string): Observable<Entrega> {
     return this.estado(id, { estado, motivo: motivo || null, fecha: fecha || null });
   }

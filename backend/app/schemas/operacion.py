@@ -167,6 +167,21 @@ class EntregaOut(Salida):
     creado_en: datetime
 
 
+class EntregaCreadaOut(EntregaOut):
+    """Respuesta de POST /entregas: la entrega creada + advertencias no bloqueantes (p. ej. día feriado)."""
+    advertencias: list[str] = Field(default_factory=list)
+
+
+class FechaEntregaOut(Salida):
+    """Resultado de verificar una fecha contra la API externa de feriados."""
+    fecha: date
+    es_feriado: bool
+    nombre: str | None = None
+    advertencias: list[str] = Field(default_factory=list)
+    disponible: bool          # False: la API externa no respondió; la operación continúa sin esta comprobación
+    fuente: str
+
+
 class FiltroEntregas(FiltroBase):
     id_campana: int | None = None
     id_beneficiario: int | None = None

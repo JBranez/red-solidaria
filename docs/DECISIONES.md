@@ -20,3 +20,6 @@
 | 16 | `constraints.txt` con las versiones exactas probadas | Reproducibilidad sin congelar rangos de `requirements.txt`. |
 | 17 | `setup.ps1` **no guarda** la contraseña de `sa`; por defecto se usa autenticación de Windows | Una credencial administrativa en disco es un riesgo innecesario. |
 | 18 | Datos de demostración claramente separados y desactivados en producción | `APP_ENV=production` no crea cuentas demo y fuerza el cambio de clave del administrador. |
+| 19 | **API externa de feriados (Nager.Date)** consumida por el backend, no por el navegador | El backend controla la URL, el timeout y la caché, y el navegador no expone terceros (consistente con el interceptor que solo adjunta el JWT a `/api/`). Descartado: llamar desde Angular (CORS, sin caché compartida). |
+| 20 | La integración **advierte, no bloquea**, y degrada con elegancia | Una caída de un tercero no debe impedir registrar ayuda social. Si la API falla, la entrega se programa igual (`disponible=false`). |
+| 21 | A la API externa solo viajan **año y país**; las pruebas la **simulan** (`httpx.MockTransport`) | Minimización de datos personales; el CI es determinista y no depende de Internet. En `conftest.py` la integración está deshabilitada por defecto. |
