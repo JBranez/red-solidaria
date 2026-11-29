@@ -1,0 +1,272 @@
+{
+  "titulo": "Quiénes usan Red Solidaria y qué necesitan",
+  "subtitulo": "Identificación y validación de usuarios del sistema de ayuda social, con User Persona y métricas HEART.",
+  "ficha": [
+    [
+      "Proyecto",
+      "Red Solidaria · Angular, FastAPI y SQL Server, desplegado en Azure"
+    ],
+    [
+      "Curso",
+      "Desarrollo de Aplicaciones Web · Evaluación final, semana 16"
+    ],
+    [
+      "Método",
+      "Cuatro técnicas de recopilación, User Persona y marco HEART"
+    ],
+    [
+      "Muestra",
+      "Simulada con fines académicos: 18 encuestas, 4 entrevistas, 2 observaciones"
+    ]
+  ],
+  "roles_titulo": "Siete roles usan el sistema y los hogares reciben la ayuda",
+  "roles": [
+    [
+      "Coordinación",
+      "Responsable de campañas y entregas",
+      "Programa entregas y aprueba gastos",
+      "Panel completo, entregas, cola de atención"
+    ],
+    [
+      "Finanzas",
+      "Tesorería de la organización",
+      "Registra y verifica donaciones; registra gastos",
+      "Donantes, donaciones y gastos"
+    ],
+    [
+      "Trabajo social",
+      "Visita y acompaña a los hogares",
+      "Registra hogares y necesidades",
+      "Hogares, necesidades y quejas confidenciales"
+    ],
+    [
+      "Voluntariado",
+      "Entrega la ayuda en campo",
+      "Confirma las entregas que le asignaron",
+      "Solo «Mi actividad», desde el celular"
+    ],
+    [
+      "Donantes",
+      "Personas y empresas que aportan",
+      "Comprobar que su aporte llegó",
+      "Únicamente sus propias donaciones"
+    ],
+    [
+      "Auditoría",
+      "Control interno o externo",
+      "Revisar sin poder modificar",
+      "Lectura de todo y bitácora de acciones"
+    ],
+    [
+      "Administración",
+      "Soporte del sistema",
+      "Gestiona usuarios, roles y catálogos",
+      "Todos los módulos"
+    ]
+  ],
+  "indirectos": "Usuarios indirectos: los hogares beneficiarios no entran al sistema; su dato se protege con consentimiento y con permisos por rol.",
+  "tecnicas_titulo": "Cuatro técnicas para conocerlos, cada una con su evidencia",
+  "tecnicas": [
+    {
+      "nombre": "Análisis documental",
+      "naturaleza": "Real",
+      "detalle": "Alcance funcional, reglas de negocio y modelo de datos del repositorio: de ahí salen los siete roles y sus permisos.",
+      "evidencia": "Anexo A: docs/ALCANCE_FUNCIONAL.md y matriz de permisos"
+    },
+    {
+      "nombre": "Encuesta en línea",
+      "naturaleza": "Muestra simulada",
+      "detalle": "18 integrantes de organizaciones de ayuda social respondieron 10 preguntas sobre cómo registran hoy hogares, donaciones y entregas.",
+      "evidencia": "Anexo B: cuestionario y tabulación"
+    },
+    {
+      "nombre": "Entrevista semiestructurada",
+      "naturaleza": "Muestra simulada",
+      "detalle": "Cuatro conversaciones de 30 minutos: una coordinadora, una tesorera, una trabajadora social y un voluntario.",
+      "evidencia": "Anexo C: guía y transcripciones resumidas"
+    },
+    {
+      "nombre": "Observación de jornadas",
+      "naturaleza": "Muestra simulada",
+      "detalle": "Dos jornadas de entrega acompañadas: 11 hogares atendidos y 3 incidencias de registro, entre ellas una entrega sin aviso de feriado.",
+      "evidencia": "Anexo D: ficha de observación"
+    }
+  ],
+  "encuesta_titulo": "Lo que más duele hoy, según la encuesta (18 respuestas)",
+  "encuesta": [
+    [
+      "Registran hogares en cuadernos, Excel o WhatsApp",
+      16
+    ],
+    [
+      "No saben a quién atender primero",
+      13
+    ],
+    [
+      "Entregan dos veces al mismo hogar o duplican hogares",
+      11
+    ],
+    [
+      "No pueden seguir una donación hasta su uso",
+      10
+    ],
+    [
+      "Reprograman entregas a último momento por feriados o clima",
+      9
+    ]
+  ],
+  "encuesta_total": 18,
+  "encuesta_notas": [
+    "14 de 18 usan el celular como dispositivo principal.",
+    "17 de 18 usarían un sistema web si les ahorra tiempo."
+  ],
+  "persona_titulo": "Camila Rojas, la persona que dirige el diseño",
+  "persona": {
+    "iniciales": "CR",
+    "nombre": "Camila Rojas",
+    "ficha": "34 años · Coordinadora de programas sociales · Lima norte",
+    "contexto": "Lleva tres campañas a la vez con 22 voluntarios. Hoy cruza una hoja de Excel, grupos de WhatsApp y el cuaderno de la parroquia.",
+    "cita": "Si no sé a quién atender primero, atiendo a quien más insiste, no a quien más necesita.",
+    "columnas": [
+      [
+        "Quiere",
+        [
+          "Atender primero a los hogares más urgentes",
+          "Que ninguna entrega se repita ni se pierda",
+          "Rendir cuentas a donantes sin armar informes a mano"
+        ]
+      ],
+      [
+        "Le frena",
+        [
+          "Datos repartidos en cinco lugares",
+          "Entregas reprogramadas a último momento",
+          "No saber quién cambió qué"
+        ]
+      ],
+      [
+        "Cómo trabaja",
+        [
+          "Celular Android todo el día",
+          "Computadora solo en la oficina",
+          "Se siente cómoda con WhatsApp y Excel, no con sistemas complejos"
+        ]
+      ]
+    ],
+    "minis": [
+      {
+        "iniciales": "VN",
+        "nombre": "Valeria Núñez, 27, voluntaria",
+        "texto": "Necesita ver qué entregas le tocan hoy y confirmarlas desde la calle, con poca señal.",
+        "sistema": "En el sistema: «Mi actividad» lista solo sus entregas y un botón para confirmarlas."
+      },
+      {
+        "iniciales": "DT",
+        "nombre": "Diego Torres, 41, donante",
+        "texto": "Quiere comprobar que su aporte llegó y en qué se usó, sin escribir a nadie.",
+        "sistema": "En el sistema: su historial de donaciones con estado y la página pública de transparencia."
+      }
+    ]
+  },
+  "trazabilidad_titulo": "Cada necesidad tiene una función y una prueba que la respalda",
+  "trazabilidad": [
+    [
+      "Saber a quién atender primero",
+      "Cola de atención ordenada por urgencia y días de espera",
+      "COO-10, TSO-05"
+    ],
+    [
+      "No duplicar hogares ni entregas",
+      "Avisos de duplicado; las entregas se anulan con motivo y nunca se borran",
+      "COO-04, COO-09"
+    ],
+    [
+      "Seguir una donación hasta su uso",
+      "Estados Pendiente y Confirmada; gastos aprobados y saldo por campaña",
+      "FIN-03, FIN-04, FIN-06"
+    ],
+    [
+      "Evitar entregas en día feriado",
+      "Aviso con la API externa de feriados Nager.Date",
+      "COO-05, API-09"
+    ],
+    [
+      "Que cada persona vea solo lo suyo",
+      "Siete roles con permisos y datos propios",
+      "COO-02, VOL-02, DON-03"
+    ],
+    [
+      "Mostrar en qué se usa lo donado",
+      "Página pública de transparencia con cifras agregadas",
+      "PUB-04"
+    ],
+    [
+      "Trabajar desde el celular",
+      "Interfaz responsive con Bootstrap",
+      "PUB-07"
+    ]
+  ],
+  "heart_titulo": "Cinco cordones para medir si el sistema funciona",
+  "heart_intro": "Cada métrica sale de datos que el propio sistema ya guarda; ninguna exige encuestas extra.",
+  "heart": [
+    {
+      "letra": "H",
+      "nombre": "Happiness",
+      "traduccion": "Satisfacción",
+      "color": "#C2410C",
+      "objetivo": "Que el personal y los donantes confíen en el sistema.",
+      "senal": "Calificación de 1 a 5 y quejas atendidas dentro del plazo.",
+      "metrica": "Promedio de satisfacción y porcentaje de quejas en plazo.",
+      "meta": "4,5 o más y 90 % o más",
+      "fuente": "Retroalimentación · usp_dashboard_kpis"
+    },
+    {
+      "letra": "E",
+      "nombre": "Engagement",
+      "traduccion": "Participación",
+      "color": "#3454D1",
+      "objetivo": "Que los voluntarios usen el sistema de forma regular.",
+      "senal": "Voluntarios con al menos una entrega en el mes.",
+      "metrica": "Voluntarios participantes sobre voluntarios activos.",
+      "meta": "70 % o más",
+      "fuente": "Entregas · usp_dashboard_kpis"
+    },
+    {
+      "letra": "A",
+      "nombre": "Adoption",
+      "traduccion": "Adopción",
+      "color": "#0F766E",
+      "objetivo": "Que cada rol deje cuadernos y WhatsApp por el sistema.",
+      "senal": "Usuarios activos que inician sesión en sus primeros 14 días.",
+      "metrica": "Usuarios con al menos un LOGIN sobre usuarios dados de alta.",
+      "meta": "90 % a los 30 días",
+      "fuente": "Bitácora de auditoría"
+    },
+    {
+      "letra": "R",
+      "nombre": "Retention",
+      "traduccion": "Retención",
+      "color": "#8A5A00",
+      "objetivo": "Que el uso se mantenga mes a mes.",
+      "senal": "Usuarios que vuelven el mes siguiente.",
+      "metrica": "Activos del mes N que ya estaban activos en el mes N-1.",
+      "meta": "80 % o más",
+      "fuente": "Bitácora de auditoría"
+    },
+    {
+      "letra": "T",
+      "nombre": "Task success",
+      "traduccion": "Éxito en la tarea",
+      "color": "#1B2A41",
+      "objetivo": "Que las tareas clave se completen sin errores.",
+      "senal": "Entregas programadas que terminan entregadas y días que tarda cubrirse una necesidad.",
+      "metrica": "Entregas concretadas sobre programadas; días promedio de cobertura.",
+      "meta": "85 % o más y 7 días o menos",
+      "fuente": "Entregas y necesidades · usp_dashboard_kpis"
+    }
+  ],
+  "pie": [
+    "Naturaleza de los datos: el análisis documental es real; los resultados de encuesta, entrevistas y observación son una muestra simulada con fines académicos, rotulada como tal en cada anexo.",
+    "Para reemplazarlos por datos reales, edite docs/infografia/datos.json y ejecute qa/New-Infografia.ps1: la infografía se regenera completa."
+  ]
+}

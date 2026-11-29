@@ -1,0 +1,6212 @@
+openapi: 3.1.0
+info:
+  title: Red Solidaria API
+  description: Gestión de donaciones, campañas, hogares beneficiarios y entregas de
+    ayuda social.
+  version: 1.0.0
+paths:
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Autenticación
+      summary: Iniciar sesión
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/me:
+    get:
+      tags:
+      - Autenticación
+      summary: Usuario de la sesión y sus permisos
+      operationId: me_api_v1_auth_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioActualOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/auth/cambiar-password:
+    post:
+      tags:
+      - Autenticación
+      summary: Cambiar la contraseña propia
+      operationId: cambiar_password_api_v1_auth_cambiar_password_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambiarPasswordIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Autenticación
+      summary: Registrar el cierre de sesión
+      operationId: logout_api_v1_auth_logout_post
+      responses:
+        '204':
+          description: Successful Response
+      security:
+      - HTTPBearer: []
+  /api/v1/usuarios:
+    get:
+      tags:
+      - Usuarios
+      summary: Listar Usuarios
+      operationId: listar_usuarios_api_v1_usuarios_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_rol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Rol
+      - name: activo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Activo
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_UsuarioOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Usuarios
+      summary: Crear Usuario
+      operationId: crear_usuario_api_v1_usuarios_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/usuarios/{id_usuario}:
+    get:
+      tags:
+      - Usuarios
+      summary: Obtener Usuario
+      operationId: obtener_usuario_api_v1_usuarios__id_usuario__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Usuario
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Usuarios
+      summary: Actualizar Usuario
+      operationId: actualizar_usuario_api_v1_usuarios__id_usuario__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEdicionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/usuarios/{id_usuario}/password:
+    post:
+      tags:
+      - Usuarios
+      summary: Restablecer contraseña (cierra sus sesiones)
+      operationId: restablecer_password_api_v1_usuarios__id_usuario__password_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestablecerPasswordIn'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/usuarios/{id_usuario}/estado:
+    patch:
+      tags:
+      - Usuarios
+      summary: Estado Usuario
+      operationId: estado_usuario_api_v1_usuarios__id_usuario__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/roles:
+    get:
+      tags:
+      - Roles y permisos
+      summary: Listar Roles
+      operationId: listar_roles_api_v1_roles_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RolOut'
+                type: array
+                title: Response Listar Roles Api V1 Roles Get
+      security:
+      - HTTPBearer: []
+  /api/v1/roles/matriz:
+    get:
+      tags:
+      - Roles y permisos
+      summary: Matriz de permisos por rol
+      operationId: matriz_api_v1_roles_matriz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrizOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/auditoria:
+    get:
+      tags:
+      - Auditoría
+      summary: Bitácora de auditoría (solo lectura)
+      operationId: listar_auditoria_api_v1_auditoria_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: accion
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 30
+          - type: 'null'
+          title: Accion
+      - name: entidad
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Entidad
+      - name: id_usuario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Usuario
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_AuditoriaOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/categorias:
+    get:
+      tags:
+      - Catálogos
+      summary: Listar Categorias
+      operationId: listar_categorias_api_v1_categorias_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: solo_activas
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Solo Activas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaOut'
+                title: Response Listar Categorias Api V1 Categorias Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Catálogos
+      summary: Crear Categoria
+      operationId: crear_categoria_api_v1_categorias_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/categorias/{id_categoria}:
+    put:
+      tags:
+      - Catálogos
+      summary: Actualizar Categoria
+      operationId: actualizar_categoria_api_v1_categorias__id_categoria__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_categoria
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/categorias/{id_categoria}/estado:
+    patch:
+      tags:
+      - Catálogos
+      summary: Estado Categoria
+      operationId: estado_categoria_api_v1_categorias__id_categoria__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_categoria
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sectores:
+    get:
+      tags:
+      - Catálogos
+      summary: Listar Sectores
+      operationId: listar_sectores_api_v1_sectores_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: solo_activos
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Solo Activos
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SectorOut'
+                title: Response Listar Sectores Api V1 Sectores Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Catálogos
+      summary: Crear Sector
+      operationId: crear_sector_api_v1_sectores_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectorIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectorOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sectores/{id_sector}:
+    put:
+      tags:
+      - Catálogos
+      summary: Actualizar Sector
+      operationId: actualizar_sector_api_v1_sectores__id_sector__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_sector
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Sector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectorIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectorOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sectores/{id_sector}/estado:
+    patch:
+      tags:
+      - Catálogos
+      summary: Estado Sector
+      operationId: estado_sector_api_v1_sectores__id_sector__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_sector
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Sector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectorOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/metodos-pago:
+    get:
+      tags:
+      - Catálogos
+      summary: Listar Metodos Pago
+      operationId: listar_metodos_pago_api_v1_metodos_pago_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: solo_activos
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Solo Activos
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetodoPagoOut'
+                title: Response Listar Metodos Pago Api V1 Metodos Pago Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/campanas:
+    get:
+      tags:
+      - Campañas
+      summary: Listar Campanas
+      operationId: listar_campanas_api_v1_campanas_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Borrador
+            - Activa
+            - Pausada
+            - Finalizada
+            - Cancelada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: id_categoria
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Categoria
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - nombre
+            - fecha_inicio
+            - recaudado
+            - avance
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_CampanaOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Campañas
+      summary: Crear Campana
+      operationId: crear_campana_api_v1_campanas_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampanaIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampanaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/campanas/{id_campana}:
+    get:
+      tags:
+      - Campañas
+      summary: Obtener Campana
+      operationId: obtener_campana_api_v1_campanas__id_campana__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_campana
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Campana
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampanaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Campañas
+      summary: Actualizar Campana
+      operationId: actualizar_campana_api_v1_campanas__id_campana__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_campana
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Campana
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampanaIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampanaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/campanas/{id_campana}/estado:
+    post:
+      tags:
+      - Campañas
+      summary: Activar, pausar, finalizar o cancelar
+      operationId: estado_campana_api_v1_campanas__id_campana__estado_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_campana
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Campana
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampanaEstadoIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampanaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/campanas/{id_campana}/cierre:
+    get:
+      tags:
+      - Campañas
+      summary: Informe de cierre / rendición de cuentas
+      operationId: cierre_campana_api_v1_campanas__id_campana__cierre_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_campana
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Campana
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CierreCampanaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donantes:
+    get:
+      tags:
+      - Donantes
+      summary: Listar Donantes
+      operationId: listar_donantes_api_v1_donantes_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: tipo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Persona
+            - Empresa
+            type: string
+          - type: 'null'
+          title: Tipo
+      - name: activo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Activo
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - nombre
+            - total_donado
+            - ultima_donacion
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_DonanteOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Donantes
+      summary: Crear Donante
+      operationId: crear_donante_api_v1_donantes_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonanteIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonanteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donantes/{id_donante}:
+    get:
+      tags:
+      - Donantes
+      summary: Obtener Donante
+      operationId: obtener_donante_api_v1_donantes__id_donante__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_donante
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Donante
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonanteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Donantes
+      summary: Actualizar Donante
+      operationId: actualizar_donante_api_v1_donantes__id_donante__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_donante
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Donante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonanteIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonanteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donantes/{id_donante}/estado:
+    patch:
+      tags:
+      - Donantes
+      summary: Estado Donante
+      operationId: estado_donante_api_v1_donantes__id_donante__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_donante
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Donante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonanteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donaciones:
+    get:
+      tags:
+      - Donaciones
+      summary: Listar Donaciones
+      operationId: listar_donaciones_api_v1_donaciones_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_donante
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Pendiente
+            - Confirmada
+            - Rechazada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: id_metodo_pago
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Metodo Pago
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - monto
+            - donante
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_DonacionOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Donaciones
+      summary: Crear Donacion
+      operationId: crear_donacion_api_v1_donaciones_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonacionIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonacionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donaciones/export:
+    get:
+      tags:
+      - Donaciones
+      summary: Exportar donaciones a CSV (queda en la bitácora)
+      operationId: exportar_donaciones_api_v1_donaciones_export_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_donante
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Pendiente
+            - Confirmada
+            - Rechazada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: id_metodo_pago
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Metodo Pago
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - monto
+            - donante
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donaciones/{id_donacion}:
+    get:
+      tags:
+      - Donaciones
+      summary: Obtener Donacion
+      operationId: obtener_donacion_api_v1_donaciones__id_donacion__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_donacion
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Donacion
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonacionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/donaciones/{id_donacion}/estado:
+    post:
+      tags:
+      - Donaciones
+      summary: Confirmar, rechazar o anular
+      operationId: estado_donacion_api_v1_donaciones__id_donacion__estado_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_donacion
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Donacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonacionEstadoIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonacionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/gastos:
+    get:
+      tags:
+      - Gastos
+      summary: Listar Gastos
+      operationId: listar_gastos_api_v1_gastos_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Registrado
+            - Aprobado
+            - Anulado
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: tipo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Bienes
+            - Transporte
+            - Logistica
+            - Administrativo
+            - Otro
+            type: string
+          - type: 'null'
+          title: Tipo
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_GastoOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Gastos
+      summary: Crear Gasto
+      operationId: crear_gasto_api_v1_gastos_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GastoIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GastoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/gastos/{id_gasto}/estado:
+    post:
+      tags:
+      - Gastos
+      summary: Aprobar o anular (aprueba alguien distinto de quien registró)
+      operationId: estado_gasto_api_v1_gastos__id_gasto__estado_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_gasto
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Gasto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GastoEstadoIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GastoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/beneficiarios:
+    get:
+      tags:
+      - Hogares beneficiarios
+      summary: Listar Beneficiarios
+      operationId: listar_beneficiarios_api_v1_beneficiarios_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Sector
+      - name: activo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Activo
+      - name: sin_consentimiento
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Sin Consentimiento
+      - name: sin_entregas
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Sin Entregas
+      - name: con_necesidades
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Con Necesidades
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - nombre
+            - integrantes
+            - ultima_entrega
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_BeneficiarioOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Hogares beneficiarios
+      summary: Crear Beneficiario
+      operationId: crear_beneficiario_api_v1_beneficiarios_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeneficiarioIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficiarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/beneficiarios/{id_beneficiario}:
+    get:
+      tags:
+      - Hogares beneficiarios
+      summary: Obtener Beneficiario
+      operationId: obtener_beneficiario_api_v1_beneficiarios__id_beneficiario__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_beneficiario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Beneficiario
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficiarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Hogares beneficiarios
+      summary: Actualizar Beneficiario
+      operationId: actualizar_beneficiario_api_v1_beneficiarios__id_beneficiario__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_beneficiario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Beneficiario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeneficiarioIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficiarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/beneficiarios/{id_beneficiario}/estado:
+    patch:
+      tags:
+      - Hogares beneficiarios
+      summary: Estado Beneficiario
+      operationId: estado_beneficiario_api_v1_beneficiarios__id_beneficiario__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_beneficiario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Beneficiario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficiarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/necesidades:
+    get:
+      tags:
+      - Necesidades
+      summary: Cola de atención (urgencia y antigüedad)
+      operationId: listar_necesidades_api_v1_necesidades_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_beneficiario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+      - name: id_categoria
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Categoria
+      - name: id_sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Sector
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Pendiente
+            - En atencion
+            - Cubierta
+            - Descartada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: urgencia
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Baja
+            - Media
+            - Alta
+            - Critica
+            type: string
+          - type: 'null'
+          title: Urgencia
+      - name: solo_abiertas
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Solo Abiertas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_NecesidadOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Necesidades
+      summary: Crear Necesidad
+      operationId: crear_necesidad_api_v1_necesidades_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NecesidadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/necesidades/{id_necesidad}:
+    put:
+      tags:
+      - Necesidades
+      summary: Actualizar Necesidad
+      operationId: actualizar_necesidad_api_v1_necesidades__id_necesidad__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_necesidad
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Necesidad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadEdicionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NecesidadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/necesidades/{id_necesidad}/estado:
+    post:
+      tags:
+      - Necesidades
+      summary: Estado Necesidad
+      operationId: estado_necesidad_api_v1_necesidades__id_necesidad__estado_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_necesidad
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Necesidad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadEstadoIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NecesidadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/voluntarios:
+    get:
+      tags:
+      - Voluntarios
+      summary: Listar Voluntarios
+      operationId: listar_voluntarios_api_v1_voluntarios_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: activo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Activo
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - entregas
+            - ingreso
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_VoluntarioOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Voluntarios
+      summary: Crear Voluntario
+      operationId: crear_voluntario_api_v1_voluntarios_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoluntarioIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoluntarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/voluntarios/{id_voluntario}:
+    get:
+      tags:
+      - Voluntarios
+      summary: Obtener Voluntario
+      operationId: obtener_voluntario_api_v1_voluntarios__id_voluntario__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_voluntario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Voluntario
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoluntarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Voluntarios
+      summary: Actualizar Voluntario
+      operationId: actualizar_voluntario_api_v1_voluntarios__id_voluntario__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_voluntario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Voluntario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoluntarioIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoluntarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/voluntarios/{id_voluntario}/estado:
+    patch:
+      tags:
+      - Voluntarios
+      summary: Estado Voluntario
+      operationId: estado_voluntario_api_v1_voluntarios__id_voluntario__estado_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_voluntario
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Voluntario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioActivo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoluntarioOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/entregas:
+    get:
+      tags:
+      - Entregas
+      summary: Listar Entregas
+      operationId: listar_entregas_api_v1_entregas_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_beneficiario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+      - name: id_voluntario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+      - name: id_sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Sector
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Programada
+            - Entregada
+            - No realizada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - cantidad
+            - hogar
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_EntregaOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Entregas
+      summary: Registrar o programar una entrega (avisa si la fecha es feriado)
+      operationId: crear_entrega_api_v1_entregas_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntregaIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaCreadaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/entregas/export:
+    get:
+      tags:
+      - Entregas
+      summary: Exportar entregas a CSV (queda en la bitácora)
+      operationId: exportar_entregas_api_v1_entregas_export_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_beneficiario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+      - name: id_voluntario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+      - name: id_sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Sector
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Programada
+            - Entregada
+            - No realizada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - cantidad
+            - hogar
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/entregas/verificar-fecha:
+    get:
+      tags:
+      - Entregas
+      summary: 'Consulta la API externa de feriados (Nager.Date): ¿la fecha es feriado?'
+      operationId: verificar_fecha_entrega_api_v1_entregas_verificar_fecha_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: fecha
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          description: Fecha prevista de la entrega (AAAA-MM-DD)
+          title: Fecha
+        description: Fecha prevista de la entrega (AAAA-MM-DD)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FechaEntregaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/entregas/{id_entrega}:
+    get:
+      tags:
+      - Entregas
+      summary: Obtener Entrega
+      operationId: obtener_entrega_api_v1_entregas__id_entrega__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_entrega
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Entrega
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/entregas/{id_entrega}/estado:
+    post:
+      tags:
+      - Entregas
+      summary: Entregada, no realizada o anulada
+      operationId: estado_entrega_api_v1_entregas__id_entrega__estado_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_entrega
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Entrega
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntregaEstadoIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/feedback:
+    get:
+      tags:
+      - Retroalimentación y quejas
+      summary: Listar Feedback
+      operationId: listar_feedback_api_v1_feedback_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: tipo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Consulta
+            - Sugerencia
+            - Queja
+            - Felicitacion
+            type: string
+          - type: 'null'
+          title: Tipo
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Abierta
+            - En revision
+            - Resuelta
+            - Cerrada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_beneficiario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+      - name: vencidas
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Vencidas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_FeedbackOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Retroalimentación y quejas
+      summary: Registrar retroalimentación, consulta o queja
+      operationId: crear_feedback_api_v1_feedback_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/feedback/{id_retroalimentacion}/gestionar:
+    post:
+      tags:
+      - Retroalimentación y quejas
+      summary: Gestionar Feedback
+      operationId: gestionar_feedback_api_v1_feedback__id_retroalimentacion__gestionar_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id_retroalimentacion
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id Retroalimentacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackGestionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/dashboard/kpis:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: 'Indicadores por nivel: financiero, cobertura, operación, resultados'
+      operationId: kpis_api_v1_dashboard_kpis_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KpisOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/dashboard/series:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Series
+      operationId: series_api_v1_dashboard_series_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: meses
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 36
+          minimum: 1
+          default: 12
+          title: Meses
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SerieMensualOut'
+                title: Response Series Api V1 Dashboard Series Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/dashboard/categorias:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Por Categoria
+      operationId: por_categoria_api_v1_dashboard_categorias_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PorCategoriaOut'
+                type: array
+                title: Response Por Categoria Api V1 Dashboard Categorias Get
+      security:
+      - HTTPBearer: []
+  /api/v1/dashboard/sectores:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Por Sector
+      operationId: por_sector_api_v1_dashboard_sectores_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PorSectorOut'
+                type: array
+                title: Response Por Sector Api V1 Dashboard Sectores Get
+      security:
+      - HTTPBearer: []
+  /api/v1/reportes/top-donantes:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Reporte interno con nombres de donantes
+      operationId: top_donantes_api_v1_reportes_top_donantes_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: limite
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 5
+          title: Limite
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopDonanteOut'
+                title: Response Top Donantes Api V1 Reportes Top Donantes Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/mi/donaciones:
+    get:
+      tags:
+      - Mi portal
+      summary: Mis donaciones (portal del donante)
+      operationId: mis_donaciones_api_v1_mi_donaciones_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_donante
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Pendiente
+            - Confirmada
+            - Rechazada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: id_metodo_pago
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Metodo Pago
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - monto
+            - donante
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_DonacionOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/mi/entregas:
+    get:
+      tags:
+      - Mi portal
+      summary: Mis entregas asignadas (portal del voluntario)
+      operationId: mis_entregas_api_v1_mi_entregas_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 1
+          default: 1
+          title: Pagina
+      - name: tamano
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Tamano
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: id_campana
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+      - name: id_beneficiario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+      - name: id_voluntario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+      - name: id_sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Sector
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - Programada
+            - Entregada
+            - No realizada
+            - Anulada
+            type: string
+          - type: 'null'
+          title: Estado
+      - name: desde
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Desde
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Hasta
+      - name: orden
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fecha
+            - cantidad
+            - hogar
+            type: string
+          - type: 'null'
+          title: Orden
+      - name: desc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagina_EntregaOut_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/public/resumen:
+    get:
+      tags:
+      - Portal público de transparencia (sin autenticación)
+      summary: Publico Resumen
+      operationId: publico_resumen_api_v1_public_resumen_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicoResumenOut'
+  /api/v1/public/campanas:
+    get:
+      tags:
+      - Portal público de transparencia (sin autenticación)
+      summary: Publico Campanas
+      operationId: publico_campanas_api_v1_public_campanas_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PublicoCampanaOut'
+                type: array
+                title: Response Publico Campanas Api V1 Public Campanas Get
+  /health:
+    get:
+      tags:
+      - Salud
+      summary: 'Liveness: el proceso responde'
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Health Get
+  /health/db:
+    get:
+      tags:
+      - Salud
+      summary: 'Readiness: la base de datos responde'
+      operationId: health_db_health_db_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Db Health Db Get
+components:
+  schemas:
+    AuditoriaOut:
+      properties:
+        id_evento:
+          type: integer
+          title: Id Evento
+        fecha:
+          type: string
+          format: date-time
+          title: Fecha
+        id_usuario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Usuario
+        username:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Username
+        accion:
+          type: string
+          title: Accion
+        entidad:
+          type: string
+          title: Entidad
+        id_entidad:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Entidad
+        detalle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Detalle
+        ip:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ip
+      type: object
+      required:
+      - id_evento
+      - fecha
+      - accion
+      - entidad
+      title: AuditoriaOut
+    BeneficiarioIn:
+      properties:
+        nombres:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Nombres
+        apellidos:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Apellidos
+        id_sector:
+          type: integer
+          title: Id Sector
+        integrantes_hogar:
+          type: integer
+          maximum: 30.0
+          minimum: 1.0
+          title: Integrantes Hogar
+        consentimiento_datos:
+          type: boolean
+          title: Consentimiento Datos
+          default: false
+        confirmar_duplicado:
+          type: boolean
+          title: Confirmar Duplicado
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - nombres
+      - apellidos
+      - id_sector
+      - integrantes_hogar
+      title: BeneficiarioIn
+    BeneficiarioOut:
+      properties:
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        nombres:
+          type: string
+          title: Nombres
+        apellidos:
+          type: string
+          title: Apellidos
+        nombre_completo:
+          type: string
+          title: Nombre Completo
+        id_sector:
+          type: integer
+          title: Id Sector
+        sector:
+          type: string
+          title: Sector
+        integrantes_hogar:
+          type: integer
+          title: Integrantes Hogar
+        fecha_registro:
+          type: string
+          format: date
+          title: Fecha Registro
+        consentimiento_datos:
+          type: boolean
+          title: Consentimiento Datos
+        fecha_consentimiento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Consentimiento
+        activo:
+          type: boolean
+          title: Activo
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        entregas_recibidas:
+          type: integer
+          title: Entregas Recibidas
+        unidades_recibidas:
+          type: integer
+          title: Unidades Recibidas
+        ultima_entrega:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Ultima Entrega
+        necesidades_abiertas:
+          type: integer
+          title: Necesidades Abiertas
+      type: object
+      required:
+      - id_beneficiario
+      - nombres
+      - apellidos
+      - nombre_completo
+      - id_sector
+      - sector
+      - integrantes_hogar
+      - fecha_registro
+      - consentimiento_datos
+      - activo
+      - creado_en
+      - entregas_recibidas
+      - unidades_recibidas
+      - necesidades_abiertas
+      title: BeneficiarioOut
+    CambiarPasswordIn:
+      properties:
+        password_actual:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Password Actual
+        password_nueva:
+          type: string
+          title: Password Nueva
+      additionalProperties: false
+      type: object
+      required:
+      - password_actual
+      - password_nueva
+      title: CambiarPasswordIn
+    CambioActivo:
+      properties:
+        activo:
+          type: boolean
+          title: Activo
+      additionalProperties: false
+      type: object
+      required:
+      - activo
+      title: CambioActivo
+    CampanaEstadoIn:
+      properties:
+        motivo:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Motivo
+        estado:
+          type: string
+          enum:
+          - Borrador
+          - Activa
+          - Pausada
+          - Finalizada
+          - Cancelada
+          title: Estado
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: CampanaEstadoIn
+    CampanaIn:
+      properties:
+        nombre:
+          type: string
+          maxLength: 100
+          minLength: 3
+          title: Nombre
+        descripcion:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Descripcion
+        objetivo_social:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Objetivo Social
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        fecha_inicio:
+          type: string
+          format: date
+          title: Fecha Inicio
+        fecha_fin:
+          type: string
+          format: date
+          title: Fecha Fin
+        meta_recaudacion:
+          anyOf:
+          - type: number
+            maximum: 99999999.99
+            exclusiveMinimum: 0.0
+          - type: string
+          title: Meta Recaudacion
+        meta_hogares:
+          anyOf:
+          - type: integer
+            maximum: 100000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Meta Hogares
+        meta_unidades:
+          anyOf:
+          - type: integer
+            maximum: 1000000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Meta Unidades
+        moneda:
+          type: string
+          pattern: ^[A-Z]{3}$
+          title: Moneda
+          default: PEN
+        id_responsable:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Responsable
+      additionalProperties: false
+      type: object
+      required:
+      - nombre
+      - id_categoria
+      - fecha_inicio
+      - fecha_fin
+      - meta_recaudacion
+      title: CampanaIn
+    CampanaOut:
+      properties:
+        id_campana:
+          type: integer
+          title: Id Campana
+        nombre:
+          type: string
+          title: Nombre
+        descripcion:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Descripcion
+        objetivo_social:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Objetivo Social
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        categoria:
+          type: string
+          title: Categoria
+        fecha_inicio:
+          type: string
+          format: date
+          title: Fecha Inicio
+        fecha_fin:
+          type: string
+          format: date
+          title: Fecha Fin
+        estado:
+          type: string
+          enum:
+          - Borrador
+          - Activa
+          - Pausada
+          - Finalizada
+          - Cancelada
+          title: Estado
+        moneda:
+          type: string
+          title: Moneda
+        meta_recaudacion:
+          type: number
+          title: Meta Recaudacion
+        meta_hogares:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Meta Hogares
+        meta_unidades:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Meta Unidades
+        id_responsable:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Responsable
+        responsable:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Responsable
+        cerrada_en:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Cerrada En
+        motivo_cierre:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Cierre
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        recaudado_confirmado:
+          type: number
+          title: Recaudado Confirmado
+        recaudado_pendiente:
+          type: number
+          title: Recaudado Pendiente
+        donaciones_confirmadas:
+          type: integer
+          title: Donaciones Confirmadas
+        donaciones_pendientes:
+          type: integer
+          title: Donaciones Pendientes
+        donantes:
+          type: integer
+          title: Donantes
+        gastado_aprobado:
+          type: number
+          title: Gastado Aprobado
+        saldo_disponible:
+          type: number
+          title: Saldo Disponible
+        entregas_realizadas:
+          type: integer
+          title: Entregas Realizadas
+        hogares_atendidos:
+          type: integer
+          title: Hogares Atendidos
+        unidades_entregadas:
+          type: integer
+          title: Unidades Entregadas
+        voluntarios_participantes:
+          type: integer
+          title: Voluntarios Participantes
+        entregas_programadas:
+          type: integer
+          title: Entregas Programadas
+        pct_meta_recaudacion:
+          type: number
+          title: Pct Meta Recaudacion
+        pct_meta_hogares:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Meta Hogares
+        pct_meta_unidades:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Meta Unidades
+        dias_restantes:
+          type: integer
+          title: Dias Restantes
+      type: object
+      required:
+      - id_campana
+      - nombre
+      - id_categoria
+      - categoria
+      - fecha_inicio
+      - fecha_fin
+      - estado
+      - moneda
+      - meta_recaudacion
+      - creado_en
+      - recaudado_confirmado
+      - recaudado_pendiente
+      - donaciones_confirmadas
+      - donaciones_pendientes
+      - donantes
+      - gastado_aprobado
+      - saldo_disponible
+      - entregas_realizadas
+      - hogares_atendidos
+      - unidades_entregadas
+      - voluntarios_participantes
+      - entregas_programadas
+      - pct_meta_recaudacion
+      - dias_restantes
+      title: CampanaOut
+    CategoriaIn:
+      properties:
+        nombre:
+          type: string
+          maxLength: 50
+          minLength: 2
+          title: Nombre
+        descripcion:
+          type: string
+          maxLength: 150
+          minLength: 3
+          title: Descripcion
+      additionalProperties: false
+      type: object
+      required:
+      - nombre
+      - descripcion
+      title: CategoriaIn
+    CategoriaOut:
+      properties:
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        nombre:
+          type: string
+          title: Nombre
+        descripcion:
+          type: string
+          title: Descripcion
+        activo:
+          type: boolean
+          title: Activo
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        campanas:
+          type: integer
+          title: Campanas
+        campanas_vigentes:
+          type: integer
+          title: Campanas Vigentes
+      type: object
+      required:
+      - id_categoria
+      - nombre
+      - descripcion
+      - activo
+      - creado_en
+      - campanas
+      - campanas_vigentes
+      title: CategoriaOut
+    CierreCampanaOut:
+      properties:
+        resumen:
+          $ref: '#/components/schemas/CampanaOut'
+        donaciones_por_metodo:
+          items:
+            $ref: '#/components/schemas/PorMetodoOut'
+          type: array
+          title: Donaciones Por Metodo
+        gastos_por_tipo:
+          items:
+            $ref: '#/components/schemas/PorTipoOut'
+          type: array
+          title: Gastos Por Tipo
+        entregas_por_sector:
+          items:
+            $ref: '#/components/schemas/PorSectorCierreOut'
+          type: array
+          title: Entregas Por Sector
+        retroalimentacion:
+          $ref: '#/components/schemas/FeedbackCierreOut'
+      type: object
+      required:
+      - resumen
+      - donaciones_por_metodo
+      - gastos_por_tipo
+      - entregas_por_sector
+      - retroalimentacion
+      title: CierreCampanaOut
+    DonacionEstadoIn:
+      properties:
+        motivo:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Motivo
+        estado:
+          type: string
+          enum:
+          - Confirmada
+          - Rechazada
+          - Anulada
+          title: Estado
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: DonacionEstadoIn
+    DonacionIn:
+      properties:
+        id_donante:
+          type: integer
+          title: Id Donante
+        id_campana:
+          type: integer
+          title: Id Campana
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        monto:
+          anyOf:
+          - type: number
+            maximum: 99999999.99
+            exclusiveMinimum: 0.0
+          - type: string
+          title: Monto
+        id_metodo_pago:
+          type: integer
+          title: Id Metodo Pago
+        referencia:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Referencia
+        observacion:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Observacion
+        confirmar:
+          type: boolean
+          title: Confirmar
+          default: false
+        confirmar_duplicado:
+          type: boolean
+          title: Confirmar Duplicado
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - id_donante
+      - id_campana
+      - fecha
+      - monto
+      - id_metodo_pago
+      title: DonacionIn
+    DonacionOut:
+      properties:
+        id_donacion:
+          type: integer
+          title: Id Donacion
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        monto:
+          type: number
+          title: Monto
+        moneda:
+          type: string
+          title: Moneda
+        estado:
+          type: string
+          enum:
+          - Pendiente
+          - Confirmada
+          - Rechazada
+          - Anulada
+          title: Estado
+        referencia:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Referencia
+        observacion:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Observacion
+        motivo_estado:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Estado
+        id_donante:
+          type: integer
+          title: Id Donante
+        donante:
+          type: string
+          title: Donante
+        donante_tipo:
+          type: string
+          enum:
+          - Persona
+          - Empresa
+          title: Donante Tipo
+        id_campana:
+          type: integer
+          title: Id Campana
+        campana:
+          type: string
+          title: Campana
+        id_metodo_pago:
+          type: integer
+          title: Id Metodo Pago
+        metodo_pago:
+          type: string
+          title: Metodo Pago
+        confirmado_en:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Confirmado En
+        confirmado_por:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Confirmado Por
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_donacion
+      - fecha
+      - monto
+      - moneda
+      - estado
+      - id_donante
+      - donante
+      - donante_tipo
+      - id_campana
+      - campana
+      - id_metodo_pago
+      - metodo_pago
+      - creado_en
+      title: DonacionOut
+    DonanteIn:
+      properties:
+        correo:
+          type: string
+          title: Correo
+        nombre:
+          type: string
+          maxLength: 100
+          minLength: 2
+          title: Nombre
+        tipo:
+          type: string
+          enum:
+          - Persona
+          - Empresa
+          title: Tipo
+        confirmar_duplicado:
+          type: boolean
+          title: Confirmar Duplicado
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - correo
+      - nombre
+      - tipo
+      title: DonanteIn
+    DonanteOut:
+      properties:
+        id_donante:
+          type: integer
+          title: Id Donante
+        nombre:
+          type: string
+          title: Nombre
+        tipo:
+          type: string
+          enum:
+          - Persona
+          - Empresa
+          title: Tipo
+        correo:
+          type: string
+          title: Correo
+        fecha_registro:
+          type: string
+          format: date
+          title: Fecha Registro
+        activo:
+          type: boolean
+          title: Activo
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        total_donado:
+          type: number
+          title: Total Donado
+        donaciones_confirmadas:
+          type: integer
+          title: Donaciones Confirmadas
+        donaciones_pendientes:
+          type: integer
+          title: Donaciones Pendientes
+        campanas_apoyadas:
+          type: integer
+          title: Campanas Apoyadas
+        ultima_donacion:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Ultima Donacion
+      type: object
+      required:
+      - id_donante
+      - nombre
+      - tipo
+      - correo
+      - fecha_registro
+      - activo
+      - creado_en
+      - total_donado
+      - donaciones_confirmadas
+      - donaciones_pendientes
+      - campanas_apoyadas
+      title: DonanteOut
+    EntregaCreadaOut:
+      properties:
+        id_entrega:
+          type: integer
+          title: Id Entrega
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        cantidad:
+          type: integer
+          title: Cantidad
+        detalle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Detalle
+        estado:
+          type: string
+          enum:
+          - Programada
+          - Entregada
+          - No realizada
+          - Anulada
+          title: Estado
+        motivo_estado:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Estado
+        id_campana:
+          type: integer
+          title: Id Campana
+        campana:
+          type: string
+          title: Campana
+        categoria:
+          type: string
+          title: Categoria
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        hogar:
+          type: string
+          title: Hogar
+        id_sector:
+          type: integer
+          title: Id Sector
+        sector:
+          type: string
+          title: Sector
+        integrantes_hogar:
+          type: integer
+          title: Integrantes Hogar
+        id_voluntario:
+          type: integer
+          title: Id Voluntario
+        voluntario:
+          type: string
+          title: Voluntario
+        id_necesidad:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Necesidad
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        advertencias:
+          items:
+            type: string
+          type: array
+          title: Advertencias
+      type: object
+      required:
+      - id_entrega
+      - fecha
+      - cantidad
+      - estado
+      - id_campana
+      - campana
+      - categoria
+      - id_beneficiario
+      - hogar
+      - id_sector
+      - sector
+      - integrantes_hogar
+      - id_voluntario
+      - voluntario
+      - creado_en
+      title: EntregaCreadaOut
+      description: 'Respuesta de POST /entregas: la entrega creada + advertencias
+        no bloqueantes (p. ej. día feriado).'
+    EntregaEstadoIn:
+      properties:
+        motivo:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Motivo
+        estado:
+          type: string
+          enum:
+          - Entregada
+          - No realizada
+          - Anulada
+          title: Estado
+        fecha:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: EntregaEstadoIn
+    EntregaIn:
+      properties:
+        id_campana:
+          type: integer
+          title: Id Campana
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        id_voluntario:
+          type: integer
+          title: Id Voluntario
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        cantidad:
+          type: integer
+          maximum: 1000.0
+          minimum: 1.0
+          title: Cantidad
+        detalle:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Detalle
+        estado:
+          type: string
+          enum:
+          - Entregada
+          - Programada
+          title: Estado
+          default: Entregada
+        id_necesidad:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Necesidad
+        confirmar_repetida:
+          type: boolean
+          title: Confirmar Repetida
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - id_campana
+      - id_beneficiario
+      - id_voluntario
+      - fecha
+      - cantidad
+      title: EntregaIn
+    EntregaOut:
+      properties:
+        id_entrega:
+          type: integer
+          title: Id Entrega
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        cantidad:
+          type: integer
+          title: Cantidad
+        detalle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Detalle
+        estado:
+          type: string
+          enum:
+          - Programada
+          - Entregada
+          - No realizada
+          - Anulada
+          title: Estado
+        motivo_estado:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Estado
+        id_campana:
+          type: integer
+          title: Id Campana
+        campana:
+          type: string
+          title: Campana
+        categoria:
+          type: string
+          title: Categoria
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        hogar:
+          type: string
+          title: Hogar
+        id_sector:
+          type: integer
+          title: Id Sector
+        sector:
+          type: string
+          title: Sector
+        integrantes_hogar:
+          type: integer
+          title: Integrantes Hogar
+        id_voluntario:
+          type: integer
+          title: Id Voluntario
+        voluntario:
+          type: string
+          title: Voluntario
+        id_necesidad:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Necesidad
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_entrega
+      - fecha
+      - cantidad
+      - estado
+      - id_campana
+      - campana
+      - categoria
+      - id_beneficiario
+      - hogar
+      - id_sector
+      - sector
+      - integrantes_hogar
+      - id_voluntario
+      - voluntario
+      - creado_en
+      title: EntregaOut
+    FechaEntregaOut:
+      properties:
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        es_feriado:
+          type: boolean
+          title: Es Feriado
+        nombre:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Nombre
+        advertencias:
+          items:
+            type: string
+          type: array
+          title: Advertencias
+        disponible:
+          type: boolean
+          title: Disponible
+        fuente:
+          type: string
+          title: Fuente
+      type: object
+      required:
+      - fecha
+      - es_feriado
+      - disponible
+      - fuente
+      title: FechaEntregaOut
+      description: Resultado de verificar una fecha contra la API externa de feriados.
+    FeedbackCierreOut:
+      properties:
+        total:
+          type: integer
+          title: Total
+        satisfaccion_promedio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Satisfaccion Promedio
+        quejas:
+          type: integer
+          title: Quejas
+        quejas_abiertas:
+          type: integer
+          title: Quejas Abiertas
+      type: object
+      required:
+      - total
+      - quejas
+      - quejas_abiertas
+      title: FeedbackCierreOut
+    FeedbackGestionIn:
+      properties:
+        estado:
+          type: string
+          enum:
+          - Abierta
+          - En revision
+          - Resuelta
+          - Cerrada
+          title: Estado
+        respuesta:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Respuesta
+        id_responsable:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Responsable
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: FeedbackGestionIn
+    FeedbackIn:
+      properties:
+        tipo:
+          type: string
+          enum:
+          - Consulta
+          - Sugerencia
+          - Queja
+          - Felicitacion
+          title: Tipo
+        mensaje:
+          type: string
+          maxLength: 1000
+          minLength: 3
+          title: Mensaje
+        calificacion:
+          anyOf:
+          - type: integer
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Calificacion
+        id_beneficiario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+        id_entrega:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Entrega
+        id_campana:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+        confidencial:
+          type: boolean
+          title: Confidencial
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - tipo
+      - mensaje
+      title: FeedbackIn
+    FeedbackOut:
+      properties:
+        id_retroalimentacion:
+          type: integer
+          title: Id Retroalimentacion
+        tipo:
+          type: string
+          enum:
+          - Consulta
+          - Sugerencia
+          - Queja
+          - Felicitacion
+          title: Tipo
+        mensaje:
+          type: string
+          title: Mensaje
+        calificacion:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Calificacion
+        estado:
+          type: string
+          enum:
+          - Abierta
+          - En revision
+          - Resuelta
+          - Cerrada
+          title: Estado
+        confidencial:
+          type: boolean
+          title: Confidencial
+        id_beneficiario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Beneficiario
+        hogar:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hogar
+        id_entrega:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Entrega
+        id_campana:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Campana
+        campana:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Campana
+        id_responsable:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Responsable
+        responsable:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Responsable
+        respuesta:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Respuesta
+        fecha_limite:
+          type: string
+          format: date
+          title: Fecha Limite
+        vencida:
+          type: boolean
+          title: Vencida
+        dias_para_vencer:
+          type: integer
+          title: Dias Para Vencer
+        resuelta_en:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Resuelta En
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_retroalimentacion
+      - tipo
+      - mensaje
+      - estado
+      - confidencial
+      - fecha_limite
+      - vencida
+      - dias_para_vencer
+      - creado_en
+      title: FeedbackOut
+    GastoEstadoIn:
+      properties:
+        motivo:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Motivo
+        estado:
+          type: string
+          enum:
+          - Aprobado
+          - Anulado
+          title: Estado
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: GastoEstadoIn
+    GastoIn:
+      properties:
+        id_campana:
+          type: integer
+          title: Id Campana
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        concepto:
+          type: string
+          maxLength: 150
+          minLength: 3
+          title: Concepto
+        tipo:
+          type: string
+          enum:
+          - Bienes
+          - Transporte
+          - Logistica
+          - Administrativo
+          - Otro
+          title: Tipo
+        proveedor:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Proveedor
+        monto:
+          anyOf:
+          - type: number
+            maximum: 99999999.99
+            exclusiveMinimum: 0.0
+          - type: string
+          title: Monto
+        comprobante:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Comprobante
+      additionalProperties: false
+      type: object
+      required:
+      - id_campana
+      - fecha
+      - concepto
+      - tipo
+      - monto
+      title: GastoIn
+    GastoOut:
+      properties:
+        id_gasto:
+          type: integer
+          title: Id Gasto
+        id_campana:
+          type: integer
+          title: Id Campana
+        campana:
+          type: string
+          title: Campana
+        moneda:
+          type: string
+          title: Moneda
+        fecha:
+          type: string
+          format: date
+          title: Fecha
+        concepto:
+          type: string
+          title: Concepto
+        tipo:
+          type: string
+          enum:
+          - Bienes
+          - Transporte
+          - Logistica
+          - Administrativo
+          - Otro
+          title: Tipo
+        proveedor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Proveedor
+        monto:
+          type: number
+          title: Monto
+        comprobante:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comprobante
+        estado:
+          type: string
+          enum:
+          - Registrado
+          - Aprobado
+          - Anulado
+          title: Estado
+        motivo_estado:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Estado
+        id_usuario_registra:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Usuario Registra
+        registrado_por:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Registrado Por
+        id_aprobador:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Aprobador
+        aprobado_por:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Aprobado Por
+        aprobado_en:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Aprobado En
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_gasto
+      - id_campana
+      - campana
+      - moneda
+      - fecha
+      - concepto
+      - tipo
+      - monto
+      - estado
+      - creado_en
+      title: GastoOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    KpiCobertura:
+      properties:
+        hogares_registrados:
+          type: integer
+          title: Hogares Registrados
+        hogares_atendidos:
+          type: integer
+          title: Hogares Atendidos
+        hogares_sin_atender:
+          type: integer
+          title: Hogares Sin Atender
+        pct_cobertura:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Cobertura
+        personas_estimadas:
+          type: integer
+          title: Personas Estimadas
+        entregas_realizadas:
+          type: integer
+          title: Entregas Realizadas
+        unidades_entregadas:
+          type: integer
+          title: Unidades Entregadas
+        entregas_programadas:
+          type: integer
+          title: Entregas Programadas
+        hogares_sin_consentimiento:
+          type: integer
+          title: Hogares Sin Consentimiento
+      type: object
+      required:
+      - hogares_registrados
+      - hogares_atendidos
+      - hogares_sin_atender
+      - personas_estimadas
+      - entregas_realizadas
+      - unidades_entregadas
+      - entregas_programadas
+      - hogares_sin_consentimiento
+      title: KpiCobertura
+    KpiFinanciero:
+      properties:
+        recaudado_confirmado:
+          type: number
+          title: Recaudado Confirmado
+        recaudado_pendiente:
+          type: number
+          title: Recaudado Pendiente
+        donaciones_confirmadas:
+          type: integer
+          title: Donaciones Confirmadas
+        donaciones_pendientes:
+          type: integer
+          title: Donaciones Pendientes
+        gastado_aprobado:
+          type: number
+          title: Gastado Aprobado
+        saldo_disponible:
+          type: number
+          title: Saldo Disponible
+        meta_recaudacion:
+          type: number
+          title: Meta Recaudacion
+        pct_meta:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Meta
+        ticket_promedio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Ticket Promedio
+        donantes_activos:
+          type: integer
+          title: Donantes Activos
+        moneda:
+          type: string
+          title: Moneda
+      type: object
+      required:
+      - recaudado_confirmado
+      - recaudado_pendiente
+      - donaciones_confirmadas
+      - donaciones_pendientes
+      - gastado_aprobado
+      - saldo_disponible
+      - meta_recaudacion
+      - donantes_activos
+      - moneda
+      title: KpiFinanciero
+    KpiOperacion:
+      properties:
+        campanas_activas:
+          type: integer
+          title: Campanas Activas
+        campanas_borrador:
+          type: integer
+          title: Campanas Borrador
+        campanas_pausadas:
+          type: integer
+          title: Campanas Pausadas
+        campanas_finalizadas:
+          type: integer
+          title: Campanas Finalizadas
+        campanas_por_vencer:
+          type: integer
+          title: Campanas Por Vencer
+        campanas_vencidas_sin_cerrar:
+          type: integer
+          title: Campanas Vencidas Sin Cerrar
+        voluntarios_activos:
+          type: integer
+          title: Voluntarios Activos
+        voluntarios_participantes:
+          type: integer
+          title: Voluntarios Participantes
+        entregas_programadas_vencidas:
+          type: integer
+          title: Entregas Programadas Vencidas
+        donaciones_por_verificar:
+          type: integer
+          title: Donaciones Por Verificar
+        gastos_por_aprobar:
+          type: integer
+          title: Gastos Por Aprobar
+      type: object
+      required:
+      - campanas_activas
+      - campanas_borrador
+      - campanas_pausadas
+      - campanas_finalizadas
+      - campanas_por_vencer
+      - campanas_vencidas_sin_cerrar
+      - voluntarios_activos
+      - voluntarios_participantes
+      - entregas_programadas_vencidas
+      - donaciones_por_verificar
+      - gastos_por_aprobar
+      title: KpiOperacion
+    KpiResultados:
+      properties:
+        necesidades_abiertas:
+          type: integer
+          title: Necesidades Abiertas
+        necesidades_cubiertas:
+          type: integer
+          title: Necesidades Cubiertas
+        necesidades_urgentes:
+          type: integer
+          title: Necesidades Urgentes
+        pct_necesidades_cubiertas:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Necesidades Cubiertas
+        dias_promedio_cobertura:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Dias Promedio Cobertura
+        satisfaccion_promedio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Satisfaccion Promedio
+        feedback_abierto:
+          type: integer
+          title: Feedback Abierto
+        feedback_vencido:
+          type: integer
+          title: Feedback Vencido
+        pct_quejas_en_plazo:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Quejas En Plazo
+      type: object
+      required:
+      - necesidades_abiertas
+      - necesidades_cubiertas
+      - necesidades_urgentes
+      - feedback_abierto
+      - feedback_vencido
+      title: KpiResultados
+    KpisOut:
+      properties:
+        financiero:
+          $ref: '#/components/schemas/KpiFinanciero'
+        cobertura:
+          $ref: '#/components/schemas/KpiCobertura'
+        operacion:
+          $ref: '#/components/schemas/KpiOperacion'
+        resultados:
+          $ref: '#/components/schemas/KpiResultados'
+      type: object
+      required:
+      - financiero
+      - cobertura
+      - operacion
+      - resultados
+      title: KpisOut
+    LoginIn:
+      properties:
+        username:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Username
+        password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - username
+      - password
+      title: LoginIn
+    MatrizOut:
+      properties:
+        roles:
+          items:
+            $ref: '#/components/schemas/RolOut'
+          type: array
+          title: Roles
+        permisos:
+          items:
+            $ref: '#/components/schemas/PermisoOut'
+          type: array
+          title: Permisos
+        asignaciones:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          type: object
+          title: Asignaciones
+      type: object
+      required:
+      - roles
+      - permisos
+      - asignaciones
+      title: MatrizOut
+    MetodoPagoOut:
+      properties:
+        id_metodo_pago:
+          type: integer
+          title: Id Metodo Pago
+        nombre:
+          type: string
+          title: Nombre
+        requiere_referencia:
+          type: boolean
+          title: Requiere Referencia
+        activo:
+          type: boolean
+          title: Activo
+      type: object
+      required:
+      - id_metodo_pago
+      - nombre
+      - requiere_referencia
+      - activo
+      title: MetodoPagoOut
+    NecesidadEdicionIn:
+      properties:
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        urgencia:
+          type: string
+          enum:
+          - Baja
+          - Media
+          - Alta
+          - Critica
+          title: Urgencia
+        descripcion:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Descripcion
+      additionalProperties: false
+      type: object
+      required:
+      - id_categoria
+      - urgencia
+      title: NecesidadEdicionIn
+    NecesidadEstadoIn:
+      properties:
+        motivo:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Motivo
+        estado:
+          type: string
+          enum:
+          - Pendiente
+          - En atencion
+          - Cubierta
+          - Descartada
+          title: Estado
+      additionalProperties: false
+      type: object
+      required:
+      - estado
+      title: NecesidadEstadoIn
+    NecesidadIn:
+      properties:
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        urgencia:
+          type: string
+          enum:
+          - Baja
+          - Media
+          - Alta
+          - Critica
+          title: Urgencia
+        descripcion:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Descripcion
+      additionalProperties: false
+      type: object
+      required:
+      - id_beneficiario
+      - id_categoria
+      - urgencia
+      title: NecesidadIn
+    NecesidadOut:
+      properties:
+        id_necesidad:
+          type: integer
+          title: Id Necesidad
+        id_beneficiario:
+          type: integer
+          title: Id Beneficiario
+        hogar:
+          type: string
+          title: Hogar
+        id_sector:
+          type: integer
+          title: Id Sector
+        sector:
+          type: string
+          title: Sector
+        integrantes_hogar:
+          type: integer
+          title: Integrantes Hogar
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        categoria:
+          type: string
+          title: Categoria
+        urgencia:
+          type: string
+          enum:
+          - Baja
+          - Media
+          - Alta
+          - Critica
+          title: Urgencia
+        estado:
+          type: string
+          enum:
+          - Pendiente
+          - En atencion
+          - Cubierta
+          - Descartada
+          title: Estado
+        descripcion:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Descripcion
+        fecha_registro:
+          type: string
+          format: date
+          title: Fecha Registro
+        fecha_cobertura:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Cobertura
+        motivo_estado:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Motivo Estado
+        prioridad:
+          type: integer
+          title: Prioridad
+        dias_espera:
+          type: integer
+          title: Dias Espera
+        registrado_por:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Registrado Por
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_necesidad
+      - id_beneficiario
+      - hogar
+      - id_sector
+      - sector
+      - integrantes_hogar
+      - id_categoria
+      - categoria
+      - urgencia
+      - estado
+      - fecha_registro
+      - prioridad
+      - dias_espera
+      - creado_en
+      title: NecesidadOut
+    Pagina_AuditoriaOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/AuditoriaOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[AuditoriaOut]
+    Pagina_BeneficiarioOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/BeneficiarioOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[BeneficiarioOut]
+    Pagina_CampanaOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/CampanaOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[CampanaOut]
+    Pagina_DonacionOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/DonacionOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[DonacionOut]
+    Pagina_DonanteOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/DonanteOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[DonanteOut]
+    Pagina_EntregaOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/EntregaOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[EntregaOut]
+    Pagina_FeedbackOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/FeedbackOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[FeedbackOut]
+    Pagina_GastoOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/GastoOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[GastoOut]
+    Pagina_NecesidadOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/NecesidadOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[NecesidadOut]
+    Pagina_UsuarioOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/UsuarioOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[UsuarioOut]
+    Pagina_VoluntarioOut_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/VoluntarioOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        pagina:
+          type: integer
+          title: Pagina
+        tamano:
+          type: integer
+          title: Tamano
+      type: object
+      required:
+      - items
+      - total
+      - pagina
+      - tamano
+      title: Pagina[VoluntarioOut]
+    PermisoOut:
+      properties:
+        codigo:
+          type: string
+          title: Codigo
+        modulo:
+          type: string
+          title: Modulo
+        descripcion:
+          type: string
+          title: Descripcion
+      type: object
+      required:
+      - codigo
+      - modulo
+      - descripcion
+      title: PermisoOut
+    PorCategoriaOut:
+      properties:
+        id_categoria:
+          type: integer
+          title: Id Categoria
+        categoria:
+          type: string
+          title: Categoria
+        campanas:
+          type: integer
+          title: Campanas
+        recaudado:
+          type: number
+          title: Recaudado
+        gastado:
+          type: number
+          title: Gastado
+        entregas:
+          type: integer
+          title: Entregas
+        unidades:
+          type: integer
+          title: Unidades
+        hogares:
+          type: integer
+          title: Hogares
+      type: object
+      required:
+      - id_categoria
+      - categoria
+      - campanas
+      - recaudado
+      - gastado
+      - entregas
+      - unidades
+      - hogares
+      title: PorCategoriaOut
+    PorMetodoOut:
+      properties:
+        metodo:
+          type: string
+          title: Metodo
+        cantidad:
+          type: integer
+          title: Cantidad
+        total:
+          type: number
+          title: Total
+      type: object
+      required:
+      - metodo
+      - cantidad
+      - total
+      title: PorMetodoOut
+    PorSectorCierreOut:
+      properties:
+        sector:
+          type: string
+          title: Sector
+        hogares:
+          type: integer
+          title: Hogares
+        entregas:
+          type: integer
+          title: Entregas
+        unidades:
+          type: integer
+          title: Unidades
+      type: object
+      required:
+      - sector
+      - hogares
+      - entregas
+      - unidades
+      title: PorSectorCierreOut
+    PorSectorOut:
+      properties:
+        id_sector:
+          type: integer
+          title: Id Sector
+        sector:
+          type: string
+          title: Sector
+        hogares_registrados:
+          type: integer
+          title: Hogares Registrados
+        hogares_atendidos:
+          type: integer
+          title: Hogares Atendidos
+        personas_estimadas:
+          type: integer
+          title: Personas Estimadas
+        entregas:
+          type: integer
+          title: Entregas
+        unidades:
+          type: integer
+          title: Unidades
+        pct_cobertura:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Cobertura
+        necesidades_abiertas:
+          type: integer
+          title: Necesidades Abiertas
+      type: object
+      required:
+      - id_sector
+      - sector
+      - hogares_registrados
+      - hogares_atendidos
+      - personas_estimadas
+      - entregas
+      - unidades
+      - necesidades_abiertas
+      title: PorSectorOut
+    PorTipoOut:
+      properties:
+        tipo:
+          type: string
+          title: Tipo
+        cantidad:
+          type: integer
+          title: Cantidad
+        total:
+          type: number
+          title: Total
+      type: object
+      required:
+      - tipo
+      - cantidad
+      - total
+      title: PorTipoOut
+    PublicoCampanaOut:
+      properties:
+        id_campana:
+          type: integer
+          title: Id Campana
+        nombre:
+          type: string
+          title: Nombre
+        categoria:
+          type: string
+          title: Categoria
+        descripcion:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Descripcion
+        objetivo_social:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Objetivo Social
+        fecha_inicio:
+          type: string
+          format: date
+          title: Fecha Inicio
+        fecha_fin:
+          type: string
+          format: date
+          title: Fecha Fin
+        estado:
+          type: string
+          title: Estado
+        moneda:
+          type: string
+          title: Moneda
+        meta_recaudacion:
+          type: number
+          title: Meta Recaudacion
+        recaudado_confirmado:
+          type: number
+          title: Recaudado Confirmado
+        pct_meta_recaudacion:
+          type: number
+          title: Pct Meta Recaudacion
+        gastado_aprobado:
+          type: number
+          title: Gastado Aprobado
+        saldo_disponible:
+          type: number
+          title: Saldo Disponible
+        meta_hogares:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Meta Hogares
+        hogares_atendidos:
+          type: integer
+          title: Hogares Atendidos
+        pct_meta_hogares:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pct Meta Hogares
+        unidades_entregadas:
+          type: integer
+          title: Unidades Entregadas
+        dias_restantes:
+          type: integer
+          title: Dias Restantes
+      type: object
+      required:
+      - id_campana
+      - nombre
+      - categoria
+      - fecha_inicio
+      - fecha_fin
+      - estado
+      - moneda
+      - meta_recaudacion
+      - recaudado_confirmado
+      - pct_meta_recaudacion
+      - gastado_aprobado
+      - saldo_disponible
+      - hogares_atendidos
+      - unidades_entregadas
+      - dias_restantes
+      title: PublicoCampanaOut
+    PublicoCategoriaOut:
+      properties:
+        categoria:
+          type: string
+          title: Categoria
+        recaudado:
+          type: number
+          title: Recaudado
+        entregas:
+          type: integer
+          title: Entregas
+        unidades:
+          type: integer
+          title: Unidades
+      type: object
+      required:
+      - categoria
+      - recaudado
+      - entregas
+      - unidades
+      title: PublicoCategoriaOut
+    PublicoResumenOut:
+      properties:
+        totales:
+          $ref: '#/components/schemas/PublicoTotalesOut'
+        por_sector:
+          items:
+            $ref: '#/components/schemas/PublicoSectorOut'
+          type: array
+          title: Por Sector
+        por_categoria:
+          items:
+            $ref: '#/components/schemas/PublicoCategoriaOut'
+          type: array
+          title: Por Categoria
+      type: object
+      required:
+      - totales
+      - por_sector
+      - por_categoria
+      title: PublicoResumenOut
+    PublicoSectorOut:
+      properties:
+        sector:
+          type: string
+          title: Sector
+        hogares_atendidos:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Hogares Atendidos
+        publicable:
+          type: boolean
+          title: Publicable
+      type: object
+      required:
+      - sector
+      - publicable
+      title: PublicoSectorOut
+    PublicoTotalesOut:
+      properties:
+        campanas_activas:
+          type: integer
+          title: Campanas Activas
+        campanas_finalizadas:
+          type: integer
+          title: Campanas Finalizadas
+        recaudado_confirmado:
+          type: number
+          title: Recaudado Confirmado
+        gastado_aprobado:
+          type: number
+          title: Gastado Aprobado
+        hogares_atendidos:
+          type: integer
+          title: Hogares Atendidos
+        entregas_realizadas:
+          type: integer
+          title: Entregas Realizadas
+        voluntarios_participantes:
+          type: integer
+          title: Voluntarios Participantes
+        donantes:
+          type: integer
+          title: Donantes
+        moneda:
+          type: string
+          title: Moneda
+      type: object
+      required:
+      - campanas_activas
+      - campanas_finalizadas
+      - recaudado_confirmado
+      - gastado_aprobado
+      - hogares_atendidos
+      - entregas_realizadas
+      - voluntarios_participantes
+      - donantes
+      - moneda
+      title: PublicoTotalesOut
+    RestablecerPasswordIn:
+      properties:
+        password_nueva:
+          type: string
+          title: Password Nueva
+        debe_cambiar_password:
+          type: boolean
+          title: Debe Cambiar Password
+          default: true
+      additionalProperties: false
+      type: object
+      required:
+      - password_nueva
+      title: RestablecerPasswordIn
+    RolOut:
+      properties:
+        id_rol:
+          type: integer
+          title: Id Rol
+        codigo:
+          type: string
+          title: Codigo
+        nombre:
+          type: string
+          title: Nombre
+        descripcion:
+          type: string
+          title: Descripcion
+        permisos:
+          type: integer
+          title: Permisos
+        usuarios_activos:
+          type: integer
+          title: Usuarios Activos
+      type: object
+      required:
+      - id_rol
+      - codigo
+      - nombre
+      - descripcion
+      - permisos
+      - usuarios_activos
+      title: RolOut
+    SectorIn:
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Nombre
+      additionalProperties: false
+      type: object
+      required:
+      - nombre
+      title: SectorIn
+    SectorOut:
+      properties:
+        id_sector:
+          type: integer
+          title: Id Sector
+        nombre:
+          type: string
+          title: Nombre
+        activo:
+          type: boolean
+          title: Activo
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        hogares:
+          type: integer
+          title: Hogares
+      type: object
+      required:
+      - id_sector
+      - nombre
+      - activo
+      - creado_en
+      - hogares
+      title: SectorOut
+    SerieMensualOut:
+      properties:
+        mes:
+          type: string
+          title: Mes
+        donaciones:
+          type: number
+          title: Donaciones
+        n_donaciones:
+          type: integer
+          title: N Donaciones
+        entregas:
+          type: integer
+          title: Entregas
+        unidades:
+          type: integer
+          title: Unidades
+      type: object
+      required:
+      - mes
+      - donaciones
+      - n_donaciones
+      - entregas
+      - unidades
+      title: SerieMensualOut
+    TokenOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+        usuario:
+          $ref: '#/components/schemas/UsuarioActualOut'
+      type: object
+      required:
+      - access_token
+      - expires_in
+      - usuario
+      title: TokenOut
+    TopDonanteOut:
+      properties:
+        id_donante:
+          type: integer
+          title: Id Donante
+        nombre:
+          type: string
+          title: Nombre
+        tipo:
+          type: string
+          title: Tipo
+        donaciones:
+          type: integer
+          title: Donaciones
+        total_donado:
+          type: number
+          title: Total Donado
+        campanas:
+          type: integer
+          title: Campanas
+      type: object
+      required:
+      - id_donante
+      - nombre
+      - tipo
+      - donaciones
+      - total_donado
+      - campanas
+      title: TopDonanteOut
+    UsuarioActualOut:
+      properties:
+        id_usuario:
+          type: integer
+          title: Id Usuario
+        username:
+          type: string
+          title: Username
+        nombre_completo:
+          type: string
+          title: Nombre Completo
+        correo:
+          type: string
+          title: Correo
+        id_rol:
+          type: integer
+          title: Id Rol
+        rol_codigo:
+          type: string
+          title: Rol Codigo
+        rol_nombre:
+          type: string
+          title: Rol Nombre
+        id_donante:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+        id_voluntario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+        debe_cambiar_password:
+          type: boolean
+          title: Debe Cambiar Password
+          default: false
+        permisos:
+          items:
+            type: string
+          type: array
+          title: Permisos
+          default: []
+      type: object
+      required:
+      - id_usuario
+      - username
+      - nombre_completo
+      - correo
+      - id_rol
+      - rol_codigo
+      - rol_nombre
+      title: UsuarioActualOut
+    UsuarioEdicionIn:
+      properties:
+        correo:
+          type: string
+          title: Correo
+        nombre_completo:
+          type: string
+          maxLength: 120
+          minLength: 3
+          title: Nombre Completo
+        id_rol:
+          type: integer
+          title: Id Rol
+        id_donante:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+        id_voluntario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+      additionalProperties: false
+      type: object
+      required:
+      - correo
+      - nombre_completo
+      - id_rol
+      title: UsuarioEdicionIn
+    UsuarioIn:
+      properties:
+        correo:
+          type: string
+          title: Correo
+        username:
+          type: string
+          title: Username
+        nombre_completo:
+          type: string
+          maxLength: 120
+          minLength: 3
+          title: Nombre Completo
+        password:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Password
+        id_rol:
+          type: integer
+          title: Id Rol
+        id_donante:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+        id_voluntario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+        debe_cambiar_password:
+          type: boolean
+          title: Debe Cambiar Password
+          default: true
+      additionalProperties: false
+      type: object
+      required:
+      - correo
+      - username
+      - nombre_completo
+      - id_rol
+      title: UsuarioIn
+    UsuarioOut:
+      properties:
+        id_usuario:
+          type: integer
+          title: Id Usuario
+        username:
+          type: string
+          title: Username
+        nombre_completo:
+          type: string
+          title: Nombre Completo
+        correo:
+          type: string
+          title: Correo
+        id_rol:
+          type: integer
+          title: Id Rol
+        rol_codigo:
+          type: string
+          title: Rol Codigo
+        rol_nombre:
+          type: string
+          title: Rol Nombre
+        id_donante:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Donante
+        donante:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Donante
+        id_voluntario:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Id Voluntario
+        voluntario:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Voluntario
+        activo:
+          type: boolean
+          title: Activo
+        debe_cambiar_password:
+          type: boolean
+          title: Debe Cambiar Password
+        ultimo_acceso:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ultimo Acceso
+        bloqueado_hasta:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Bloqueado Hasta
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+      type: object
+      required:
+      - id_usuario
+      - username
+      - nombre_completo
+      - correo
+      - id_rol
+      - rol_codigo
+      - rol_nombre
+      - activo
+      - debe_cambiar_password
+      - creado_en
+      title: UsuarioOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VoluntarioIn:
+      properties:
+        correo:
+          type: string
+          title: Correo
+        nombres:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Nombres
+        apellidos:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Apellidos
+        fecha_ingreso:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Ingreso
+      additionalProperties: false
+      type: object
+      required:
+      - correo
+      - nombres
+      - apellidos
+      title: VoluntarioIn
+    VoluntarioOut:
+      properties:
+        id_voluntario:
+          type: integer
+          title: Id Voluntario
+        nombres:
+          type: string
+          title: Nombres
+        apellidos:
+          type: string
+          title: Apellidos
+        nombre_completo:
+          type: string
+          title: Nombre Completo
+        correo:
+          type: string
+          title: Correo
+        fecha_ingreso:
+          type: string
+          format: date
+          title: Fecha Ingreso
+        activo:
+          type: boolean
+          title: Activo
+        creado_en:
+          type: string
+          format: date-time
+          title: Creado En
+        entregas_realizadas:
+          type: integer
+          title: Entregas Realizadas
+        unidades_entregadas:
+          type: integer
+          title: Unidades Entregadas
+        campanas_participadas:
+          type: integer
+          title: Campanas Participadas
+        entregas_programadas:
+          type: integer
+          title: Entregas Programadas
+        ultima_entrega:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Ultima Entrega
+      type: object
+      required:
+      - id_voluntario
+      - nombres
+      - apellidos
+      - nombre_completo
+      - correo
+      - fecha_ingreso
+      - activo
+      - creado_en
+      - entregas_realizadas
+      - unidades_entregadas
+      - campanas_participadas
+      - entregas_programadas
+      title: VoluntarioOut
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      description: Token JWT obtenido en POST /api/v1/auth/login
+      scheme: bearer
+servers:
+- url: /
+  description: Mismo origen que el frontend (producción)

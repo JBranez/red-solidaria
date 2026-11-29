@@ -1,0 +1,9 @@
+{
+  "name": "red-solidaria-qa-capturas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Capturas de pantalla por rol para los anexos del informe (Playwright).",
+  "type": "module",
+  "scripts": { "capturar": "node capture.mjs" },
+  "dependencies": { "playwright": "1.65.1" }
+}
