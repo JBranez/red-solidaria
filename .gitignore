@@ -32,3 +32,9 @@ deploy/certs/
 .secrets/
 .env.production
 .publish-state.json
+
+# QA con TestSprite: estado local y evidencias pesadas (se anexan al informe, no se versionan)
+qa/.estado/
+qa/evidencias/
+qa/playwright/node_modules/
+qa/playwright/capturas/

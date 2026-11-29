@@ -1,0 +1,748 @@
+{
+ "proyectos": [
+  {
+   "clave": "PUB",
+   "nombre": "Red Solidaria - Publico (sin sesion)",
+   "tipo": "frontend",
+   "usuario": null,
+   "rol": "Visitante (sin sesión)",
+   "alcance": "Páginas públicas, login y protección de rutas privadas."
+  },
+  {
+   "clave": "ADM",
+   "nombre": "Red Solidaria - Admin",
+   "tipo": "frontend",
+   "usuario": "admin",
+   "rol": "ADMIN",
+   "alcance": "Administrador: todos los módulos, usuarios y roles, auditoría y catálogos."
+  },
+  {
+   "clave": "COO",
+   "nombre": "Red Solidaria - Coordinacion",
+   "tipo": "frontend",
+   "usuario": "coordinacion",
+   "rol": "COORDINADOR",
+   "alcance": "Campañas, hogares, necesidades, entregas (incluye aviso de feriado), voluntarios."
+  },
+  {
+   "clave": "FIN",
+   "nombre": "Red Solidaria - Finanzas",
+   "tipo": "frontend",
+   "usuario": "finanzas",
+   "rol": "FINANZAS",
+   "alcance": "Donantes, donaciones y gastos; sin acceso a hogares ni entregas."
+  },
+  {
+   "clave": "TSO",
+   "nombre": "Red Solidaria - Trabajo social",
+   "tipo": "frontend",
+   "usuario": "trabajo.social",
+   "rol": "TRABAJO_SOCIAL",
+   "alcance": "Hogares, necesidades, retroalimentación confidencial; sin finanzas."
+  },
+  {
+   "clave": "VOL",
+   "nombre": "Red Solidaria - Voluntario",
+   "tipo": "frontend",
+   "usuario": "voluntario",
+   "rol": "VOLUNTARIO",
+   "alcance": "Portal del voluntario: solo sus entregas asignadas."
+  },
+  {
+   "clave": "DON",
+   "nombre": "Red Solidaria - Donante",
+   "tipo": "frontend",
+   "usuario": "donante",
+   "rol": "DONANTE",
+   "alcance": "Portal del donante: solo su actividad."
+  },
+  {
+   "clave": "AUD",
+   "nombre": "Red Solidaria - Auditor",
+   "tipo": "frontend",
+   "usuario": "auditoria",
+   "rol": "AUDITOR",
+   "alcance": "Solo lectura: panel, auditoría, usuarios; sin botones de escritura."
+  },
+  {
+   "clave": "API",
+   "nombre": "Red Solidaria - API",
+   "tipo": "backend",
+   "usuario": "coordinacion",
+   "rol": "COORDINADOR",
+   "alcance": "API REST /api/v1: autenticación, RBAC, validaciones, entregas, API externa de feriados."
+  }
+ ],
+ "casos": [
+  {
+   "id": "PUB-01",
+   "proyecto": "PUB",
+   "modulo": "Acceso",
+   "titulo": "La portada sin sesión lleva al formulario de ingreso",
+   "precondicion": "Sin sesión.",
+   "entrada": "Abrir la raíz del sitio (/).",
+   "esperado": "Se redirige a /acceso y se ve el formulario con los campos «Usuario» y «Contraseña» y el botón «Ingresar».",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "PUB-02",
+   "proyecto": "PUB",
+   "modulo": "Acceso",
+   "titulo": "Credenciales inválidas no permiten ingresar",
+   "precondicion": "Sin sesión.",
+   "entrada": "Usuario «qa.noexiste» y contraseña «Incorrecta#2026»; pulsar «Ingresar».",
+   "esperado": "Se muestra un mensaje de error y el usuario permanece en /acceso. NO se repite el intento más de 2 veces (evita bloqueos).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "PUB-03",
+   "proyecto": "PUB",
+   "modulo": "Acceso",
+   "titulo": "Campos vacíos muestran validación",
+   "precondicion": "Sin sesión.",
+   "entrada": "Pulsar «Ingresar» sin escribir nada.",
+   "esperado": "Se indican como obligatorios el usuario y la contraseña; no se envía la solicitud.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "PUB-04",
+   "proyecto": "PUB",
+   "modulo": "Transparencia",
+   "titulo": "La página pública de transparencia es accesible sin sesión",
+   "precondicion": "Sin sesión.",
+   "entrada": "Abrir /transparencia.",
+   "esperado": "Carga sin pedir login y muestra el resumen público (campañas y cifras agregadas) sin datos personales.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "PUB-05",
+   "proyecto": "PUB",
+   "modulo": "Seguridad",
+   "titulo": "Una ruta privada sin sesión exige ingresar",
+   "precondicion": "Sin sesión.",
+   "entrada": "Abrir directamente /donaciones, /hogares y /usuarios.",
+   "esperado": "Cada ruta redirige a /acceso; no se muestra ningún dato.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "PUB-06",
+   "proyecto": "PUB",
+   "modulo": "Navegación",
+   "titulo": "Ruta inexistente muestra página de no encontrado",
+   "precondicion": "Sin sesión.",
+   "entrada": "Abrir /ruta-que-no-existe.",
+   "esperado": "Se muestra la página «No encontrado» con enlace para volver.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "PUB-07",
+   "proyecto": "PUB",
+   "modulo": "Responsive",
+   "titulo": "El formulario de ingreso es usable en móvil",
+   "precondicion": "Sin sesión.",
+   "entrada": "Ver /acceso con un ancho de 375 px.",
+   "esperado": "Los campos y el botón son visibles sin desplazamiento horizontal (diseño Bootstrap responsive).",
+   "prioridad": "Media"
+  },
+  {
+   "id": "ADM-01",
+   "proyecto": "ADM",
+   "modulo": "Acceso",
+   "titulo": "El administrador ingresa y ve el Panel",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Se muestra el Panel con indicadores (KPIs) y el menú lateral.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "ADM-02",
+   "proyecto": "ADM",
+   "modulo": "Menú",
+   "titulo": "El menú del administrador incluye todas las secciones",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Revisar el menú.",
+   "esperado": "Figuran Campañas, Donantes, Donaciones, Gastos, Hogares, Cola de atención, Entregas, Voluntarios, Retroalimentación, Catálogos, Usuarios y roles y Auditoría.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "ADM-03",
+   "proyecto": "ADM",
+   "modulo": "Usuarios",
+   "titulo": "Listado de usuarios y matriz de roles",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Usuarios y roles».",
+   "esperado": "Se listan usuarios con su rol (ADMIN, COORDINADOR, FINANZAS, TRABAJO_SOCIAL, VOLUNTARIO, AUDITOR, DONANTE) y se puede ver la matriz de permisos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "ADM-04",
+   "proyecto": "ADM",
+   "modulo": "Auditoría",
+   "titulo": "La bitácora registra la actividad",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Auditoría» y filtrar por entidad o acción.",
+   "esperado": "Se listan eventos (por ejemplo LOGIN) con fecha, usuario, acción y entidad; los filtros reducen la lista.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "ADM-05",
+   "proyecto": "ADM",
+   "modulo": "Catálogos",
+   "titulo": "Acceso a catálogos (categorías, sectores)",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Catálogos».",
+   "esperado": "Se listan categorías y sectores con su estado activo/inactivo.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "ADM-06",
+   "proyecto": "ADM",
+   "modulo": "Sesión",
+   "titulo": "Cerrar sesión devuelve al ingreso",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Pulsar «Salir/Cerrar sesión».",
+   "esperado": "Se vuelve a /acceso y, al retroceder, las páginas privadas ya no muestran datos.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "COO-01",
+   "proyecto": "COO",
+   "modulo": "Acceso",
+   "titulo": "Ingreso y Panel de coordinación",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Se muestra el Panel; el menú incluye Campañas, Donaciones (lectura), Gastos, Hogares, Cola de atención, Entregas, Voluntarios y Retroalimentación.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-02",
+   "proyecto": "COO",
+   "modulo": "RBAC",
+   "titulo": "No tiene acceso a Usuarios ni Auditoría",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir directamente /usuarios y /auditoria.",
+   "esperado": "Se muestra «Acceso denegado» (o redirección) y no se listan datos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-03",
+   "proyecto": "COO",
+   "modulo": "Hogares",
+   "titulo": "Listado de hogares con búsqueda",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Hogares» y buscar por un apellido que aparezca en la lista.",
+   "esperado": "La lista se filtra y muestra solo coincidencias; los datos sensibles siguen la política del rol.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "COO-04",
+   "proyecto": "COO",
+   "modulo": "Entregas",
+   "titulo": "Programar una entrega válida",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "En «Entregas» > Registrar: elegir campaña activa, hogar, voluntario; fecha = hoy o posterior dentro del periodo de la campaña; cantidad 3; situación «Programar»; detalle «QA-entrega-programada».",
+   "esperado": "Se confirma «Entrega programada.» y la entrega aparece en la lista con estado Programada.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-05",
+   "proyecto": "COO",
+   "modulo": "Entregas + API externa",
+   "titulo": "Aviso de feriado al programar (consumo de la API Nager.Date)",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "En «Entregas» > Registrar: situación «Programar» y fecha 2026-12-25. No es necesario guardar.",
+   "esperado": "Aparece un aviso amarillo (data-testid=aviso-feriado) que indica que el 2026-12-25 es feriado (Navidad) y que se puede registrar igualmente. El botón «Registrar» NO se bloquea.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-06",
+   "proyecto": "COO",
+   "modulo": "Entregas + API externa",
+   "titulo": "Un día normal no muestra aviso",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Igual que COO-05 pero con fecha 2026-12-10.",
+   "esperado": "No aparece el aviso de feriado.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "COO-07",
+   "proyecto": "COO",
+   "modulo": "Entregas",
+   "titulo": "Validación: entrega ya realizada con fecha futura",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Situación «Ya entregada» y fecha de mañana.",
+   "esperado": "Error en el campo fecha: una entrega ya realizada no puede tener fecha futura; no se guarda.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-08",
+   "proyecto": "COO",
+   "modulo": "Entregas",
+   "titulo": "Validación de cantidad",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Cantidad 0 y luego 1001.",
+   "esperado": "Se muestran «Mínimo 1 unidad.» y «Máximo 1000 unidades por entrega.»; no se envía el formulario.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "COO-09",
+   "proyecto": "COO",
+   "modulo": "Entregas",
+   "titulo": "Anular una entrega exige motivo",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir una entrega Programada (la creada en COO-04) y elegir «Anular» sin motivo; luego con motivo «QA-prueba».",
+   "esperado": "Sin motivo se solicita el motivo; con motivo pasa a estado Anulada.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "COO-10",
+   "proyecto": "COO",
+   "modulo": "Necesidades",
+   "titulo": "La cola de atención muestra necesidades por prioridad",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Cola de atención».",
+   "esperado": "Se listan necesidades abiertas con urgencia (Crítica/Alta/Media/Baja) y días de espera, ordenadas por prioridad.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "COO-11",
+   "proyecto": "COO",
+   "modulo": "Campañas",
+   "titulo": "Listado y detalle de campaña",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Campañas» y entrar al detalle de una.",
+   "esperado": "Se ve el detalle con metas, avance de recaudación y entregas; el avance es coherente (no supera lo registrado).",
+   "prioridad": "Media"
+  },
+  {
+   "id": "FIN-01",
+   "proyecto": "FIN",
+   "modulo": "Acceso",
+   "titulo": "Ingreso y menú de finanzas",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Menú con Donantes, Donaciones y Gastos; sin Hogares, Entregas ni Voluntarios.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "FIN-02",
+   "proyecto": "FIN",
+   "modulo": "RBAC",
+   "titulo": "No accede a Hogares ni Entregas",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir directamente /hogares y /entregas.",
+   "esperado": "«Acceso denegado» (o redirección); sin datos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "FIN-03",
+   "proyecto": "FIN",
+   "modulo": "Donaciones",
+   "titulo": "Registrar una donación pendiente",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "En «Donaciones» > Registrar: donante existente, campaña activa, fecha de hoy, monto 10.00, método de pago existente, referencia «QA-DON-001».",
+   "esperado": "La donación se registra con estado Pendiente y aparece en la lista.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "FIN-04",
+   "proyecto": "FIN",
+   "modulo": "Donaciones",
+   "titulo": "Verificar (confirmar) una donación pendiente",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir la donación QA-DON-001 y confirmarla.",
+   "esperado": "El estado cambia a Confirmada y deja de contarse como «por verificar».",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "FIN-05",
+   "proyecto": "FIN",
+   "modulo": "Donaciones",
+   "titulo": "Validación de monto",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Intentar registrar una donación con monto 0 y con monto negativo.",
+   "esperado": "Se rechaza con mensaje de validación; no se crea.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "FIN-06",
+   "proyecto": "FIN",
+   "modulo": "Gastos",
+   "titulo": "Registrar un gasto queda pendiente de aprobación",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "En «Gastos» > Registrar: concepto «QA-gasto», tipo Otro, monto 5.00.",
+   "esperado": "Se crea con estado Registrado y NO existe la acción «Aprobar» para este rol (solo coordinación aprueba).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "TSO-01",
+   "proyecto": "TSO",
+   "modulo": "Acceso",
+   "titulo": "Ingreso y menú de trabajo social",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Menú con Hogares, Cola de atención, Entregas, Voluntarios y Retroalimentación; sin Donaciones ni Gastos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "TSO-02",
+   "proyecto": "TSO",
+   "modulo": "RBAC",
+   "titulo": "No accede a Donaciones ni Gastos",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir directamente /donaciones y /gastos.",
+   "esperado": "«Acceso denegado» (o redirección); sin datos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "TSO-03",
+   "proyecto": "TSO",
+   "modulo": "Hogares",
+   "titulo": "Registrar un hogar beneficiario",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "«Hogares» > Nuevo: nombre «QA-Hogar Prueba», sector existente, integrantes 4, resto de campos obligatorios con datos ficticios.",
+   "esperado": "El hogar se crea y aparece al buscarlo por «QA-Hogar».",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "TSO-04",
+   "proyecto": "TSO",
+   "modulo": "Hogares",
+   "titulo": "Validación de campos obligatorios del hogar",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Intentar guardar el formulario de hogar vacío.",
+   "esperado": "Se marcan los campos obligatorios y no se guarda.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "TSO-05",
+   "proyecto": "TSO",
+   "modulo": "Necesidades",
+   "titulo": "Registrar una necesidad para un hogar",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Para QA-Hogar Prueba: categoría existente, urgencia Alta, descripción «QA-necesidad».",
+   "esperado": "La necesidad aparece en la cola de atención con urgencia Alta.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "TSO-06",
+   "proyecto": "TSO",
+   "modulo": "Retroalimentación",
+   "titulo": "Ve la retroalimentación, incluida la confidencial",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Retroalimentación».",
+   "esperado": "Se listan consultas, sugerencias y quejas con su estado y fecha límite.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "VOL-01",
+   "proyecto": "VOL",
+   "modulo": "Acceso",
+   "titulo": "Ingreso lleva a «Mi actividad»",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Se muestra el portal «Mi actividad» (no el Panel administrativo).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "VOL-02",
+   "proyecto": "VOL",
+   "modulo": "Entregas",
+   "titulo": "Solo ve sus entregas asignadas",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Revisar la lista de entregas del portal.",
+   "esperado": "Todas las entregas listadas muestran como voluntario al usuario actual.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "VOL-03",
+   "proyecto": "VOL",
+   "modulo": "Entregas",
+   "titulo": "Confirma una entrega programada propia",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir una entrega Programada asignada y marcarla «Entregada».",
+   "esperado": "El estado pasa a Entregada.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "VOL-04",
+   "proyecto": "VOL",
+   "modulo": "RBAC",
+   "titulo": "No accede a módulos administrativos",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir /hogares, /donaciones, /usuarios y /auditoria.",
+   "esperado": "«Acceso denegado» (o redirección) en cada caso; el menú no los muestra.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "VOL-05",
+   "proyecto": "VOL",
+   "modulo": "Entregas",
+   "titulo": "No puede anular entregas",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Revisar las acciones disponibles sobre una entrega.",
+   "esperado": "No existe la opción «Anular».",
+   "prioridad": "Media"
+  },
+  {
+   "id": "VOL-06",
+   "proyecto": "VOL",
+   "modulo": "Retroalimentación",
+   "titulo": "Puede enviar retroalimentación",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Enviar un mensaje «QA-sugerencia» con calificación 5 si el formulario lo permite.",
+   "esperado": "Se confirma el envío.",
+   "prioridad": "Baja"
+  },
+  {
+   "id": "DON-01",
+   "proyecto": "DON",
+   "modulo": "Acceso",
+   "titulo": "Ingreso lleva al portal del donante",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Se muestra «Mi actividad» con sus donaciones.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "DON-02",
+   "proyecto": "DON",
+   "modulo": "RBAC",
+   "titulo": "No accede a módulos internos",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir /donaciones, /hogares y /entregas.",
+   "esperado": "«Acceso denegado» (o redirección); sin datos de otros donantes.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "DON-03",
+   "proyecto": "DON",
+   "modulo": "Privacidad",
+   "titulo": "Solo ve su propia información",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Revisar el contenido de «Mi actividad».",
+   "esperado": "Solo aparecen donaciones del propio donante; no hay datos de hogares beneficiarios.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "AUD-01",
+   "proyecto": "AUD",
+   "modulo": "Acceso",
+   "titulo": "Ingreso y Panel del auditor",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Ingresar con la cuenta del entorno.",
+   "esperado": "Se muestra el Panel; el menú incluye Auditoría y Usuarios (lectura).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "AUD-02",
+   "proyecto": "AUD",
+   "modulo": "Auditoría",
+   "titulo": "Consulta la bitácora",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir «Auditoría».",
+   "esperado": "Se listan eventos; es de solo lectura.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "AUD-03",
+   "proyecto": "AUD",
+   "modulo": "Solo lectura",
+   "titulo": "No ve botones de escritura",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir Donaciones, Hogares y Entregas.",
+   "esperado": "No existen acciones «Registrar/Nuevo/Editar/Anular» para este rol.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "AUD-04",
+   "proyecto": "AUD",
+   "modulo": "RBAC",
+   "titulo": "No accede a Catálogos",
+   "precondicion": "Sesión iniciada con la cuenta del proyecto.",
+   "entrada": "Abrir /catalogos.",
+   "esperado": "«Acceso denegado» (o redirección).",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-01",
+   "proyecto": "API",
+   "modulo": "Salud",
+   "titulo": "Liveness y readiness",
+   "precondicion": "Ninguna.",
+   "entrada": "GET /health y GET /health/db (sin token).",
+   "esperado": "200 con {estado:'ok'}; /health/db devuelve {estado:'ok', base_de_datos:'disponible'}.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-02",
+   "proyecto": "API",
+   "modulo": "Autenticación",
+   "titulo": "Login con credenciales inexistentes",
+   "precondicion": "Ninguna.",
+   "entrada": "POST /api/v1/auth/login con {username:'qa.noexiste', password:'Incorrecta#2026'} (una sola vez).",
+   "esperado": "401 con cuerpo de error uniforme (código y mensaje); sin access_token.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-03",
+   "proyecto": "API",
+   "modulo": "Autenticación",
+   "titulo": "Login con cuerpo inválido",
+   "precondicion": "Ninguna.",
+   "entrada": "POST /api/v1/auth/login con un campo desconocido {username:'a', password:'b', extra:1}.",
+   "esperado": "422: los campos desconocidos se rechazan (extra=forbid).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-04",
+   "proyecto": "API",
+   "modulo": "Autenticación",
+   "titulo": "Endpoint protegido sin token",
+   "precondicion": "Ninguna.",
+   "entrada": "GET /api/v1/auth/me y GET /api/v1/entregas sin cabecera Authorization.",
+   "esperado": "401 en ambos.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-05",
+   "proyecto": "API",
+   "modulo": "Autenticación",
+   "titulo": "Sesión válida devuelve usuario y permisos",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/auth/me con la credencial del entorno.",
+   "esperado": "200; rol COORDINADOR; permisos incluye entregas:registrar y no incluye usuarios:leer.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-06",
+   "proyecto": "API",
+   "modulo": "RBAC",
+   "titulo": "Rol sin permiso recibe 403",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/usuarios, GET /api/v1/auditoria y POST /api/v1/donaciones (cuerpo mínimo válido).",
+   "esperado": "403 en los tres (el rol COORDINADOR no tiene esos permisos).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-07",
+   "proyecto": "API",
+   "modulo": "Validación",
+   "titulo": "Paginación acotada",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas?tamano=101 y ?pagina=0.",
+   "esperado": "422 en ambos; con tamano=5 devuelve 200 con items<=5, total, pagina y tamano.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-08",
+   "proyecto": "API",
+   "modulo": "Validación",
+   "titulo": "Filtro desconocido rechazado",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas?filtro_inexistente=1.",
+   "esperado": "422 (los parámetros desconocidos no se ignoran).",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-09",
+   "proyecto": "API",
+   "modulo": "API externa",
+   "titulo": "Fecha feriado detectada con la API Nager.Date",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas/verificar-fecha?fecha=2026-12-25.",
+   "esperado": "200; es_feriado=true; nombre='Navidad'; fuente='Nager.Date'; disponible=true; advertencias no vacío.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-10",
+   "proyecto": "API",
+   "modulo": "API externa",
+   "titulo": "Día normal sin advertencia",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas/verificar-fecha?fecha=2026-12-10.",
+   "esperado": "200; es_feriado=false; advertencias=[]; disponible=true.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-11",
+   "proyecto": "API",
+   "modulo": "API externa",
+   "titulo": "Validación de la fecha consultada",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas/verificar-fecha?fecha=no-es-fecha, sin parámetro, y con fecha del año 2099.",
+   "esperado": "422 para fecha inválida o ausente; 200 con disponible=false para 2099 (fuera del rango permitido, sin llamar a la API externa).",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-12",
+   "proyecto": "API",
+   "modulo": "API externa",
+   "titulo": "La verificación exige token",
+   "precondicion": "Ninguna.",
+   "entrada": "GET /api/v1/entregas/verificar-fecha?fecha=2026-12-25 sin token.",
+   "esperado": "401.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-13",
+   "proyecto": "API",
+   "modulo": "Entregas",
+   "titulo": "Validaciones del alta de entregas",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "POST /api/v1/entregas con cantidad 0, con cantidad 1001 y con un campo desconocido.",
+   "esperado": "422 en los tres casos; no se crea ninguna entrega.",
+   "prioridad": "Alta"
+  },
+  {
+   "id": "API-14",
+   "proyecto": "API",
+   "modulo": "Entregas + API externa",
+   "titulo": "Advertir, no bloquear",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "Tomar ids válidos de GET /campanas, /beneficiarios y /voluntarios; POST /api/v1/entregas Programada con detalle «QA-api-feriado» y fecha de un feriado dentro del periodo de la campaña si existe.",
+   "esperado": "201 y la respuesta incluye 'advertencias' (con el nombre del feriado). Si ninguna campaña cubre un feriado, validar que 'advertencias' existe y es una lista.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-15",
+   "proyecto": "API",
+   "modulo": "Autorización",
+   "titulo": "Exportación CSV restringida",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas/export.",
+   "esperado": "403 para COORDINADOR (requiere reportes:exportar).",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-16",
+   "proyecto": "API",
+   "modulo": "Seguridad",
+   "titulo": "Cabeceras de seguridad",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas?tamano=1.",
+   "esperado": "Cabeceras X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy: no-referrer y Cache-Control: no-store.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-17",
+   "proyecto": "API",
+   "modulo": "Seguridad",
+   "titulo": "La documentación interactiva está apagada en producción",
+   "precondicion": "Ninguna.",
+   "entrada": "GET /openapi.json y GET /docs.",
+   "esperado": "404 en ambos.",
+   "prioridad": "Media"
+  },
+  {
+   "id": "API-18",
+   "proyecto": "API",
+   "modulo": "Seguridad",
+   "titulo": "Resistencia a inyección SQL en filtros",
+   "precondicion": "Credencial Bearer del rol COORDINADOR inyectada por el entorno (no se escribe en las pruebas).",
+   "entrada": "GET /api/v1/entregas?q=' OR 1=1 --",
+   "esperado": "Nunca 500; la respuesta es 200 (sin resultados) o 422: el parámetro viaja enlazado al procedimiento almacenado.",
+   "prioridad": "Alta"
+  }
+ ]
+}

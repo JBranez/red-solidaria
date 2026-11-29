@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Red Solidaria · Identificación y validación de usuarios</title>
+<meta name="viewport" content="width=1240">
+<style>
+  :root{
+    --tinta:#1B2A41; --niebla:#EDF1F4; --blanco:#FFFFFF; --linea:#C9D2DC; --suave:#52617A;
+    --azul:#3454D1; --verde:#0F766E; --naranja:#C2410C; --ocre:#8A5A00; --gris:#5B6678;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{width:1240px;background:var(--niebla);color:var(--tinta);font:17px/1.45 "Source Sans 3","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.bitter{font-family:Bitter,Georgia,"Times New Roman",serif;font-weight:700;margin:0}
+  p{margin:0}
+  /* ---------- cabecera ---------- */
+  header{background:var(--tinta);color:#fff;padding:60px 64px 44px}
+  .cab{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:end}
+  h1{font-size:54px;line-height:1.06;letter-spacing:-.5px}
+  .sub{margin-top:18px;font-size:20px;line-height:1.4;color:#C9D6EA;max-width:640px}
+  dl.ficha{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15.5px;line-height:1.35}
+  dl.ficha dt{font-family:Bitter,Georgia,serif;font-weight:600;color:#9FB3D1}
+  dl.ficha dd{margin:0;color:#E6EDF8}
+  .cordon{display:block;width:100%;height:14px;margin-top:40px}
+  /* ---------- cuerpo ---------- */
+  main{padding:20px 64px 56px}
+  section{margin-top:60px}
+  h2{font-size:31px;line-height:1.15;letter-spacing:-.2px;margin-bottom:22px;max-width:900px}
+  /* roles */
+  .roles{border-top:2px solid var(--tinta)}
+  .fila{display:grid;grid-template-columns:200px 1.1fr 1.2fr 1.2fr;gap:0 24px;padding:13px 0 13px 0;border-bottom:1px solid var(--linea);align-items:center}
+  .fila.cabeza{padding:9px 0;font-size:14.5px;color:var(--suave);border-bottom:1px solid var(--tinta)}
+  .rol{font-family:Bitter,Georgia,serif;font-weight:700;font-size:19px;display:flex;align-items:center;gap:12px}
+  .rol i{display:inline-block;width:11px;height:26px;border-radius:2px;flex:none}
+  .leyenda{margin-top:12px;font-size:14.5px;color:var(--suave)}
+  .indirecto{margin-top:18px;padding:12px 18px;border-left:5px solid var(--naranja);background:var(--blanco);font-size:16.5px}
+  /* técnicas */
+  .dos{display:grid;grid-template-columns:1.12fr 1fr;gap:52px;align-items:start}
+  .tec{padding:16px 0;border-bottom:1px solid var(--linea)}
+  .tec:first-child{border-top:2px solid var(--tinta)}
+  .tec h3{font-size:21px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .nat{font-family:"Source Sans 3",Arial,sans-serif;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+  .nat b{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .nat.real{color:var(--verde)} .nat.real b{background:var(--verde)}
+  .nat.sim{color:var(--ocre)} .nat.sim b{border:2px solid var(--ocre)}
+  .tec p{margin-top:6px}
+  .tec .ev{margin-top:6px;font-size:14.5px;color:var(--suave)}
+  .ev strong{color:var(--tinta);font-weight:600}
+  .grafico{background:var(--blanco);padding:26px 28px 22px;border-top:5px solid var(--azul)}
+  .grafico h3{font-size:21px;line-height:1.25;margin-bottom:18px}
+  .barra{margin-bottom:15px}
+  .barra .et{font-size:15.5px;line-height:1.3;margin-bottom:5px}
+  .barra .pista{display:flex;align-items:center;gap:12px}
+  .barra .rel{height:16px;background:var(--azul);border-radius:2px}
+  .barra .vac{flex:1;height:16px;background:repeating-linear-gradient(90deg,#E4E9EF 0 6px,transparent 6px 10px)}
+  .barra .num{font-family:Bitter,Georgia,serif;font-weight:700;font-size:17px;min-width:76px;text-align:right}
+  .notas{margin-top:20px;padding-top:14px;border-top:1px solid var(--linea);font-size:15.5px;display:grid;gap:6px}
+  /* persona */
+  .persona{display:grid;grid-template-columns:1.9fr 1fr;gap:40px;align-items:stretch}
+  .pgrande{background:var(--blanco);padding:34px 36px 30px;border-top:5px solid var(--naranja)}
+  .pcab{display:flex;gap:22px;align-items:center}
+  .av{flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Bitter,Georgia,serif;font-weight:700}
+  .pcab .av{width:88px;height:88px;font-size:32px;background:var(--azul)}
+  .pcab h3{font-size:34px;line-height:1.1}
+  .pcab .fi{margin-top:4px;color:var(--suave);font-size:16.5px}
+  .ctx{margin-top:20px;font-size:17.5px}
+  .cita{margin:22px 0 4px;padding:4px 0 4px 22px;border-left:5px solid var(--naranja);font-family:Bitter,Georgia,serif;font-style:italic;font-weight:500;font-size:23px;line-height:1.32}
+  .cols{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .cols h4{margin:0 0 8px;font-family:Bitter,Georgia,serif;font-size:18px}
+  .cols ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:16px;line-height:1.35}
+  .cols li{padding-left:16px;position:relative}
+  .cols li:before{content:"";position:absolute;left:0;top:.52em;width:7px;height:7px;background:var(--azul);transform:rotate(45deg)}
+  .minis{display:grid;grid-template-rows:1fr 1fr;gap:28px}
+  .mini{background:var(--blanco);padding:22px 24px;display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:start;border-top:5px solid var(--verde)}
+  .mini:nth-child(2){border-top-color:var(--ocre)}
+  .mini .av{width:58px;height:58px;font-size:21px;background:var(--verde)}
+  .mini:nth-child(2) .av{background:var(--ocre)}
+  .mini h3{font-size:17.5px;line-height:1.25;margin-bottom:6px}
+  .mini p{font-size:16px;line-height:1.4}
+  .mini p.sis{margin-top:10px;padding-top:10px;border-top:1px solid var(--linea);font-size:15px;color:var(--suave)}
+  /* trazabilidad */
+  .traza{border-top:2px solid var(--tinta)}
+  .traza .fila{grid-template-columns:1fr 1.25fr 190px;padding:13px 0}
+  .traza .nec{font-family:Bitter,Georgia,serif;font-weight:600;font-size:18px}
+  .traza .pru{font-weight:600;color:var(--azul);font-size:16px}
+  /* HEART: cordones de quipu */
+  .heart{background:var(--blanco);padding:30px 34px 36px;position:relative}
+  .heart .intro{margin:-6px 0 24px;color:var(--suave);font-size:17px}
+  .viga{position:relative;height:18px;background:var(--tinta);border-radius:9px;margin:0 0 0 0}
+  .cuerdas{display:grid;grid-template-columns:repeat(5,1fr);gap:0 22px;margin-top:-2px}
+  .cuerda{position:relative;padding:0 0 0 34px}
+  .cuerda:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:4px;background:var(--c);border-radius:2px}
+  .cabeza-c{padding-top:14px;min-height:112px}
+  .nudo-letra{position:absolute;left:-14px;top:14px;width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:Bitter,Georgia,serif;font-weight:700;font-size:32px;box-shadow:0 0 0 5px var(--blanco)}
+  .cabeza-c .nom{margin-left:50px;padding-top:6px}
+  .cabeza-c .nom b{display:block;font-family:Bitter,Georgia,serif;font-size:19px;line-height:1.15}
+  .cabeza-c .nom span{color:var(--suave);font-size:15px}
+  .item{position:relative;padding:0 0 18px 0}
+  .item:before{content:"";position:absolute;left:-26px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--blanco)}
+  .item .k{font-weight:700;font-size:14.5px;color:var(--c);margin-bottom:2px}
+  .item .v{font-size:15.5px;line-height:1.36}
+  .item.meta .v{font-family:Bitter,Georgia,serif;font-weight:700;font-size:20px;line-height:1.22;color:var(--c)}
+  .item.fuente .v{font-size:14px;color:var(--suave)}
+  /* pie */
+  footer{padding:30px 64px 46px;border-top:2px solid var(--tinta);font-size:15px;color:var(--suave);display:grid;gap:8px}
+  footer p{max-width:980px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D = window.__DATOS__ || null;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL = {azul:'#3454D1', verde:'#0F766E', naranja:'#C2410C', gris:'#5B6678'};
+const COLOR_ROL = {'Coordinación':COL.azul,'Finanzas':COL.verde,'Donantes':COL.verde,'Trabajo social':COL.naranja,'Voluntariado':COL.naranja,'Auditoría':COL.gris,'Administración':COL.gris};
+
+function cordon(){
+  const cols = ['#3454D1','#0F766E','#C2410C','#8A5A00','#9FB3D1'];
+  let k = '';
+  for (let x = 20, i = 0; x < 1180; x += 46, i++) k += `<circle cx="${x}" cy="7" r="4.6" fill="${cols[i % cols.length]}"/>`;
+  return `<svg class="cordon" viewBox="0 0 1180 14" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="7" x2="1180" y2="7" stroke="#9FB3D1" stroke-width="2"/>${k}</svg>`;
+}
+
+function render(d){
+  const tec = d.tecnicas.map(t => `
+    <div class="tec">
+      <h3>${esc(t.nombre)} <span class="nat ${t.naturaleza === 'Real' ? 'real' : 'sim'}"><b></b>${esc(t.naturaleza)}</span></h3>
+      <p>${esc(t.detalle)}</p>
+      <p class="ev"><strong>Evidencia.</strong> ${esc(t.evidencia)}</p>
+    </div>`).join('');
+  const barras = d.encuesta.map(([et, n]) => `
+    <div class="barra"><div class="et">${esc(et)}</div>
+      <div class="pista"><div class="rel" style="width:${(100 * n / d.encuesta_total) * 0.62}%"></div><div class="vac"></div><div class="num">${n} de ${d.encuesta_total}</div></div></div>`).join('');
+  const roles = d.roles.map(([r, q, t, v]) => `
+    <div class="fila"><div class="rol"><i style="background:${COLOR_ROL[r] || COL.gris}"></i>${esc(r)}</div><div>${esc(q)}</div><div>${esc(t)}</div><div>${esc(v)}</div></div>`).join('');
+  const p = d.persona;
+  const cols = p.columnas.map(([t, items]) => `<div><h4>${esc(t)}</h4><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  const minis = p.minis.map(m => `<div class="mini"><div class="av">${esc(m.iniciales)}</div><div><h3>${esc(m.nombre)}</h3><p>${esc(m.texto)}</p>${m.sistema ? `<p class="sis">${esc(m.sistema)}</p>` : ''}</div></div>`).join('');
+  const traza = d.trazabilidad.map(([n, f, pr]) => `<div class="fila"><div class="nec">${esc(n)}</div><div>${esc(f)}</div><div class="pru">${esc(pr)}</div></div>`).join('');
+  const heart = d.heart.map(h => `
+    <div class="cuerda" style="--c:${h.color}">
+      <div class="cabeza-c"><div class="nudo-letra">${esc(h.letra)}</div><div class="nom"><b>${esc(h.nombre)}</b><span>${esc(h.traduccion)}</span></div></div>
+      <div class="item"><div class="k">Objetivo</div><div class="v">${esc(h.objetivo)}</div></div>
+      <div class="item"><div class="k">Señal</div><div class="v">${esc(h.senal)}</div></div>
+      <div class="item"><div class="k">Métrica</div><div class="v">${esc(h.metrica)}</div></div>
+      <div class="item meta"><div class="k">Meta</div><div class="v">${esc(h.meta)}</div></div>
+      <div class="item fuente"><div class="k">De dónde sale</div><div class="v">${esc(h.fuente)}</div></div>
+    </div>`).join('');
+  const ficha = d.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  document.getElementById('app').innerHTML = `
+  <header>
+    <div class="cab"><div><h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.subtitulo)}</p></div><dl class="ficha">${ficha}</dl></div>
+    ${cordon()}
+  </header>
+  <main>
+    <section><h2>${esc(d.roles_titulo)}</h2>
+      <div class="roles"><div class="fila cabeza"><div>Rol</div><div>Quién es</div><div>Tarea principal</div><div>Lo que ve del sistema</div></div>${roles}</div>
+      <p class="leyenda">El color de cada rol sigue los grupos del menú de la aplicación: campañas, quienes donan, quienes ayudan y reciben, administración.</p>
+      <p class="indirecto">${esc(d.indirectos)}</p></section>
+    <section><h2>${esc(d.tecnicas_titulo)}</h2>
+      <div class="dos"><div>${tec}</div>
+        <div class="grafico"><h3>${esc(d.encuesta_titulo)}</h3>${barras}<div class="notas">${d.encuesta_notas.map(n => `<p>${esc(n)}</p>`).join('')}</div></div></div></section>
+    <section><h2>${esc(d.persona_titulo)}</h2>
+      <div class="persona"><div class="pgrande">
+        <div class="pcab"><div class="av">${esc(p.iniciales)}</div><div><h3>${esc(p.nombre)}</h3><p class="fi">${esc(p.ficha)}</p></div></div>
+        <p class="ctx">${esc(p.contexto)}</p><p class="cita">“${esc(p.cita)}”</p><div class="cols">${cols}</div></div>
+        <div class="minis">${minis}</div></div></section>
+    <section><h2>${esc(d.trazabilidad_titulo)}</h2>
+      <div class="traza"><div class="fila cabeza"><div>Necesidad detectada</div><div>Función de Red Solidaria</div><div>Casos de prueba</div></div>${traza}</div></section>
+    <section><h2>${esc(d.heart_titulo)}</h2>
+      <div class="heart"><p class="intro">${esc(d.heart_intro)}</p><div class="viga"></div><div class="cuerdas">${heart}</div></div></section>
+  </main>
+  <footer>${d.pie.map(t => `<p>${esc(t)}</p>`).join('')}</footer>`;
+}
+if (D) render(D);
+</script>
+</body>
+</html>
