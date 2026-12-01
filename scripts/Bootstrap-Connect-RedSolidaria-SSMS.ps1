@@ -1,6 +1,9 @@
 # Bootstrap para una PC nueva: instala dependencias, autentica Azure y abre SSMS.
 [CmdletBinding()]
-param([switch]$InstallDependenciesElevated)
+param(
+    [switch]$InstallDependenciesElevated,
+    [string]$ConnectorUrl = 'https://raw.githubusercontent.com/JBranez/red-solidaria/main/scripts/Connect-RedSolidaria-SSMS.ps1'
+)
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
@@ -141,8 +144,7 @@ Write-Host "Dependencias listas: Azure CLI $azVersion, OpenSSH y SSMS."
 $work = Join-Path $env:LOCALAPPDATA 'RedSolidaria-Connect'
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $connector = Join-Path $work 'Connect-RedSolidaria-SSMS.ps1'
-$connectorUrl = 'https://raw.githubusercontent.com/JBranez/red-solidaria/main/scripts/Connect-RedSolidaria-SSMS.ps1'
-Invoke-WebRequest -Uri $connectorUrl -OutFile $connector
+Invoke-WebRequest -Uri $ConnectorUrl -OutFile $connector
 Unblock-File -LiteralPath $connector
 
 $localPort = 14333
