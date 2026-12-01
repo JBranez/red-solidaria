@@ -66,8 +66,11 @@ if ([version]($ssmsVersion -replace '[^0-9.].*$','') -lt [version]'20.0') {
 }
 Write-Host "SSMS $ssmsVersion"
 
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 $accountText = & $az.Source account show --output json 2>$null
 $accountExitCode = $LASTEXITCODE
+$ErrorActionPreference = $previousPreference
 $needsLogin = ($accountExitCode -ne 0)
 if (-not $needsLogin) {
     try {
@@ -89,8 +92,12 @@ if ($needsLogin) {
     if ($loginExitCode -ne 0) {
         throw "Azure CLI no pudo completar el inicio de sesión (código $loginExitCode). Ejecuta de nuevo el bootstrap y completa el acceso en el navegador."
     }
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     $accountText = & $az.Source account show --output json 2>$null
-    if ($LASTEXITCODE -ne 0) { throw 'Azure inició sesión, pero no pudo consultar la suscripción. Verifica que la cuenta tenga acceso a Azure for Students.' }
+    $accountExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    if ($accountExitCode -ne 0) { throw 'Azure inició sesión, pero no pudo consultar la suscripción. Verifica que la cuenta tenga acceso a Azure for Students.' }
 }
 $account = $accountText | ConvertFrom-Json
 if ([string]$account.tenantId -ne $TenantId) { throw 'La cuenta iniciada no pertenece al tenant de Red Solidaria.' }
