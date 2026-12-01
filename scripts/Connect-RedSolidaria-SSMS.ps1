@@ -19,6 +19,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
+# Mantiene la sesión del conector aislada de la configuración global de Azure CLI.
+$azureConfigDir = Join-Path $env:LOCALAPPDATA 'RedSolidaria-Connect\AzureConfig'
+New-Item -ItemType Directory -Path $azureConfigDir -Force | Out-Null
+$env:AZURE_CONFIG_DIR = $azureConfigDir
+
 function Invoke-AzChecked {
     param([Parameter(Mandatory)][string[]]$Arguments)
     $result = & az @Arguments 2>&1
@@ -36,8 +41,8 @@ if (!$az -or !$ssh -or !$keygen) {
 }
 $azVersionData = (& az version -o json 2>$null | ConvertFrom-Json)
 $azVersion = [string]$azVersionData.'azure-cli'
-if ($LASTEXITCODE -ne 0 -or [version]$azVersion -lt [version]'2.60.0') {
-    throw "Azure CLI 2.60.0 o posterior es requerido; detectado: $azVersion"
+if ($LASTEXITCODE -ne 0 -or [version]$azVersion -lt [version]'2.61.0') {
+    throw "Azure CLI 2.61.0 o posterior es requerido para el inicio de sesión por navegador; detectado: $azVersion"
 }
 $previousPreference = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
@@ -61,13 +66,41 @@ if ([version]($ssmsVersion -replace '[^0-9.].*$','') -lt [version]'20.0') {
 }
 Write-Host "SSMS $ssmsVersion"
 
-$accountText = & az account show -o json 2>$null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host 'Se abrirá Azure CLI para iniciar sesión; completa MFA si te lo solicita.' -ForegroundColor Yellow
-    Invoke-AzChecked @('login','--tenant',$TenantId,'--output','none') | Out-Null
-    $accountText = & az account show -o json
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+$accountText = & $az.Source account show --output json --only-show-errors 2>&1
+$accountExitCode = $LASTEXITCODE
+$ErrorActionPreference = $previousPreference
+$needsLogin = ($accountExitCode -ne 0)
+if (-not $needsLogin) {
+    try {
+        $currentAccount = $accountText | ConvertFrom-Json
+        $needsLogin = ([string]$currentAccount.tenantId -ne $TenantId)
+    } catch {
+        $needsLogin = $true
+    }
+}
+if ($needsLogin) {
+    Write-Host 'Se abrirá el navegador para iniciar sesión en Azure. Completa el acceso y MFA allí.' -ForegroundColor Yellow
+    # Azure CLI moderno usa WAM por omisión en Windows; esta sesión aislada usa el navegador.
+    Invoke-AzChecked @('config','set','core.enable_broker_on_windows=false','--only-show-errors') | Out-Null
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $az.Source login --tenant $TenantId --output none
+    $loginExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    if ($loginExitCode -ne 0) {
+        throw "Azure CLI no pudo completar el inicio de sesión (código $loginExitCode). Ejecuta de nuevo el bootstrap y completa el acceso en el navegador."
+    }
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $accountText = & $az.Source account show --output json --only-show-errors 2>&1
+    $accountExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    if ($accountExitCode -ne 0) { throw 'Azure inició sesión, pero no pudo consultar la suscripción. Verifica que la cuenta tenga acceso a Azure for Students.' }
 }
 $account = $accountText | ConvertFrom-Json
+if ([string]$account.tenantId -ne $TenantId) { throw 'La cuenta iniciada no pertenece al tenant de Red Solidaria.' }
 if ($account.state -ne 'Enabled') { throw "La suscripción Azure está en estado $($account.state)." }
 Invoke-AzChecked @('account','set','--subscription',$SubscriptionId) | Out-Null
 
@@ -78,7 +111,7 @@ $sshDir = Join-Path $HOME '.ssh'
 New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
 $keyPath = Join-Path $sshDir 'redsolidaria_university'
 if (!(Test-Path -LiteralPath $keyPath)) {
-    & $keygen.Source -q -t ed25519 -N '""' -C "redsolidaria-$(Get-Date -Format yyyyMMdd)" -f $keyPath
+    & $keygen.Source -q -t ed25519 -N '' -C "redsolidaria-$(Get-Date -Format yyyyMMdd)" -f $keyPath
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo generar la llave SSH local.' }
 }
 $publicKey = (Get-Content -LiteralPath "$keyPath.pub" -Raw).Trim()
