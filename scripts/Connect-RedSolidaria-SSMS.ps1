@@ -61,13 +61,32 @@ if ([version]($ssmsVersion -replace '[^0-9.].*$','') -lt [version]'20.0') {
 }
 Write-Host "SSMS $ssmsVersion"
 
-$accountText = & az account show -o json 2>$null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host 'Se abrirá Azure CLI para iniciar sesión; completa MFA si te lo solicita.' -ForegroundColor Yellow
-    Invoke-AzChecked @('login','--tenant',$TenantId,'--output','none') | Out-Null
-    $accountText = & az account show -o json
+$accountText = & $az.Source account show --output json 2>$null
+$accountExitCode = $LASTEXITCODE
+$needsLogin = ($accountExitCode -ne 0)
+if (-not $needsLogin) {
+    try {
+        $currentAccount = $accountText | ConvertFrom-Json
+        $needsLogin = ([string]$currentAccount.tenantId -ne $TenantId)
+    } catch {
+        $needsLogin = $true
+    }
+}
+if ($needsLogin) {
+    Write-Host 'Se abrirá el navegador para iniciar sesión en Azure. Completa el acceso y MFA allí.' -ForegroundColor Yellow
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $az.Source login --tenant $TenantId --output none
+    $loginExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    if ($loginExitCode -ne 0) {
+        throw "Azure CLI no pudo completar el inicio de sesión (código $loginExitCode). Ejecuta de nuevo el bootstrap y completa el acceso en el navegador."
+    }
+    $accountText = & $az.Source account show --output json 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'Azure inició sesión, pero no pudo consultar la suscripción. Verifica que la cuenta tenga acceso a Azure for Students.' }
 }
 $account = $accountText | ConvertFrom-Json
+if ([string]$account.tenantId -ne $TenantId) { throw 'La cuenta iniciada no pertenece al tenant de Red Solidaria.' }
 if ($account.state -ne 'Enabled') { throw "La suscripción Azure está en estado $($account.state)." }
 Invoke-AzChecked @('account','set','--subscription',$SubscriptionId) | Out-Null
 
@@ -78,7 +97,7 @@ $sshDir = Join-Path $HOME '.ssh'
 New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
 $keyPath = Join-Path $sshDir 'redsolidaria_university'
 if (!(Test-Path -LiteralPath $keyPath)) {
-    & $keygen.Source -q -t ed25519 -N '""' -C "redsolidaria-$(Get-Date -Format yyyyMMdd)" -f $keyPath
+    & $keygen.Source -q -t ed25519 -N '' -C "redsolidaria-$(Get-Date -Format yyyyMMdd)" -f $keyPath
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo generar la llave SSH local.' }
 }
 $publicKey = (Get-Content -LiteralPath "$keyPath.pub" -Raw).Trim()

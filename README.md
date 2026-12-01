@@ -1,7 +1,3 @@
-kRf74HDzQ3AyyTr14fSqwoftZrEJ6ZpcGBNXGP_NNfvs3_EtaA1!
-JOTQr_1hcakxTKzEQiqLoNCFYJO7p7nFNR29w9tifqfOMM8iaA1!
-
-
 # Red Solidaria
 
 Plataforma web para gestionar **donaciones, campañas, hogares beneficiarios, voluntarios y entregas** de ayuda social: de quien dona a quien recibe, con trazabilidad y rendición de cuentas.
@@ -70,83 +66,20 @@ Si `.git/redsolidaria-publish-state.json` falta, `scripts/Repair-RedSolidariaPub
 
 ## Conectar desde otra PC a SQL Server por SSMS
 
-En una computadora universitaria nueva, instala Windows OpenSSH Client, Azure CLI y SSMS. Inicia sesion en Azure con la cuenta que administra la VM y ejecuta desde PowerShell, dentro de una copia del repositorio:
-
-```powershell
-.\scripts\Connect-RedSolidaria-SSMS.ps1
-```
-
-El script:
-
-1. Verifica Azure CLI y SSMS; si Azure CLI no tiene sesion, abre el inicio de sesion interactivo para completar MFA.
-2. Obtiene la IP publica actual y limita a esa IP `/32` la regla SSH del NSG y UFW.
-3. Crea en esa PC una llave SSH ed25519 local (si no existe) y registra solo la llave publica en Ubuntu mediante Azure Run Command.
-4. Comprueba la huella SSH obtenida por Azure antes de aceptar el servidor.
-5. Abre el tunel `127.0.0.1:14333` hacia el puerto SQL privado de la VM y lanza SSMS con `RedSolidaria` y `sa` preseleccionados. Escribe la contrasena SQL en SSMS; el script no la solicita ni la almacena.
-
-No compartas ni subas la llave privada `$HOME\.ssh\redsolidaria_university` al repositorio. La llave pública de esa PC permanece autorizada en la VM para futuras conexiones desde esa computadora. Mantén abierto el túnel mientras uses SSMS. El script cambia el origen autorizado de SSH a la IP actual; SQL Server 1433 sigue cerrado al público.
-
-### Inicio desde una computadora nueva (copiar y pegar en PowerShell)
-
-Este bloque descarga el código fuente completo de `main` desde el GitHub público (ZIP, sin historial Git), comprueba las versiones de PowerShell, Azure CLI, Windows OpenSSH y SSMS, y ejecuta el conector. No instala software por su cuenta: si falta una dependencia, muestra el requisito y se detiene. Instálala desde Microsoft/Windows y vuelve a pegar el bloque. Azure CLI puede abrir el inicio de sesión interactivo y solicitar MFA.
+En Windows 10/11, abre Windows PowerShell 5.1 y pega este bloque. El bootstrap instala [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows) y [SSMS 22](https://learn.microsoft.com/en-us/ssms/install/command-line-parameters) desde los paquetes oficiales de Microsoft con `winget`; instala [Windows OpenSSH Client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) como capacidad de Windows y solicita UAC solo para esas instalaciones. Despues vuelve a la sesion normal, inicia el acceso de Azure CLI en el navegador y prepara el tunel SSH y SSMS.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-if ($PSVersionTable.PSVersion -lt [version]'5.1') {
-    throw "Se requiere Windows PowerShell 5.1 o posterior."
-}
-
-$az = Get-Command az -ErrorAction SilentlyContinue
-$ssh = Get-Command ssh.exe -ErrorAction SilentlyContinue
-$keygen = Get-Command ssh-keygen.exe -ErrorAction SilentlyContinue
-$ssmsCandidates = @(
-    "$env:ProgramFiles\Microsoft SQL Server Management Studio 22\Release\Common7\IDE\SSMS.exe",
-    "$env:ProgramFiles\Microsoft SQL Server Management Studio 21\Release\Common7\IDE\SSMS.exe",
-    "$env:ProgramFiles\Microsoft SQL Server Management Studio 20\Common7\IDE\Ssms.exe"
-)
-$ssms = $ssmsCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-
-$missing = @()
-if (!$az) { $missing += 'Azure CLI (Microsoft Store/winget: Microsoft.AzureCLI)' }
-if (!$ssh -or !$keygen) { $missing += 'Windows OpenSSH Client (Optional Features de Windows)' }
-if (!$ssms) { $missing += 'SSMS 20 o posterior (instalador oficial de Microsoft)' }
-if ($missing.Count) {
-    Write-Host 'Faltan estos componentes:' -ForegroundColor Yellow
-    $missing | ForEach-Object { Write-Host " - $_" }
-    throw 'Instala los componentes indicados y vuelve a ejecutar este bloque.'
-}
-
-$azVersionData = (& $az.Source version -o json | ConvertFrom-Json)
-$azVersion = [string]$azVersionData.'azure-cli'
-$previousPreference = $ErrorActionPreference
-$ErrorActionPreference = 'Continue'
-$sshVersion = (& $ssh.Source -V 2>&1 | Select-Object -First 1).ToString()
-$ErrorActionPreference = $previousPreference
-$ssmsVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($ssms).ProductVersion
-Write-Host "PowerShell $($PSVersionTable.PSVersion); Azure CLI $azVersion; $sshVersion; SSMS $ssmsVersion"
-if ([version]$azVersion -lt [version]'2.60.0') { throw 'Actualiza Azure CLI a 2.60.0 o posterior.' }
-if ($sshVersion -notmatch 'OpenSSH_for_Windows_') { throw 'Se requiere Windows OpenSSH Client.' }
-if ([version]($ssmsVersion -replace '[^0-9.].*$','') -lt [version]'20.0') { throw 'Actualiza SSMS a 20 o posterior.' }
-
-$repoUrl = 'https://github.com/JBranez/red-solidaria/archive/refs/heads/main.zip'
-$work = Join-Path $env:LOCALAPPDATA ('RedSolidaria-Connect-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-$zip = Join-Path $env:TEMP ('red-solidaria-' + [guid]::NewGuid().ToString('N') + '.zip')
-New-Item -ItemType Directory -Path $work -Force | Out-Null
-try {
-    Invoke-WebRequest -Uri $repoUrl -OutFile $zip
-    Expand-Archive -LiteralPath $zip -DestinationPath $work -Force
-} finally {
-    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
-}
-$repo = Join-Path $work 'red-solidaria-main'
-$connector = Join-Path $repo 'scripts\Connect-RedSolidaria-SSMS.ps1'
-if (!(Test-Path -LiteralPath $connector)) { throw 'El ZIP descargado no contiene el conector esperado.' }
-Unblock-File -LiteralPath $connector
-Write-Host "Código extraído en: $repo"
-$localPort = 14333
-while (Get-NetTCPConnection -LocalPort $localPort -State Listen -ErrorAction SilentlyContinue) { $localPort++ }
-Write-Host "Usaré el puerto local $localPort para el túnel SSH."
-& $connector -LocalPort $localPort
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$script = Join-Path $env:TEMP 'Bootstrap-Connect-RedSolidaria-SSMS.ps1'
+$url = 'https://raw.githubusercontent.com/JBranez/red-solidaria/main/scripts/Bootstrap-Connect-RedSolidaria-SSMS.ps1'
+Invoke-WebRequest -Uri $url -OutFile $script
+Unblock-File -LiteralPath $script
+& $script
 ```
 
-El script crea la llave privada solo en el perfil de esa PC (`$HOME\.ssh\redsolidaria_university`), registra en la VM únicamente la parte pública, obtiene la llave de host mediante Azure Run Command, valida su formato y huella localmente, y autoriza SSH desde la IP pública actual `/32`. Mantén abierta la sesión de SSMS y no cierres el proceso del túnel. SSMS pedirá la contraseña SQL; escríbela directamente allí. No publiques la llave privada ni contraseñas.
+Si falta `winget` (App Installer), el bootstrap abre Microsoft Store para instalarlo; luego vuelve a pegar el bloque. Si Windows requiere reinicio para agregar OpenSSH, reinicia y repite. Las instalaciones pueden requerir conexion a Internet y permisos de administrador.
+
+El flujo comprueba el tenant y la suscripcion configurados, registra en Azure unicamente la llave SSH publica de esta PC, limita SSH a la IP publica actual y abre SSMS con servidor, base `RedSolidaria` y usuario `sa` preparados. Azure CLI abrira el navegador cuando la sesion no exista o pertenezca a otro tenant; completa ahi el acceso y MFA. SSMS pedira la contrasena SQL de `sa`: iniciar sesion en Azure no proporciona esa contrasena. No la pegues en PowerShell ni la guardes en el script. Manten abierto el tunel mientras uses SSMS.
+
+La llave privada queda en `$HOME\.ssh\redsolidaria_university`; no la compartas ni la subas al repositorio. La llave publica permanece autorizada en la VM para conexiones futuras desde esa PC. Para soporte manual, ejecuta `scripts/Connect-RedSolidaria-SSMS.ps1` desde una copia local que tenga Azure CLI, Windows OpenSSH Client y SSMS 20 o posterior instalados.
