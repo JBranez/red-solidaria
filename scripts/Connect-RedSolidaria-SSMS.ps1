@@ -19,6 +19,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
+# Mantiene la sesión del conector aislada de la configuración global de Azure CLI.
+$azureConfigDir = Join-Path $env:LOCALAPPDATA 'RedSolidaria-Connect\AzureConfig'
+New-Item -ItemType Directory -Path $azureConfigDir -Force | Out-Null
+$env:AZURE_CONFIG_DIR = $azureConfigDir
+
 function Invoke-AzChecked {
     param([Parameter(Mandatory)][string[]]$Arguments)
     $result = & az @Arguments 2>&1
@@ -74,6 +79,8 @@ if (-not $needsLogin) {
 }
 if ($needsLogin) {
     Write-Host 'Se abrirá el navegador para iniciar sesión en Azure. Completa el acceso y MFA allí.' -ForegroundColor Yellow
+    # Azure CLI moderno usa WAM por omisión en Windows; esta sesión aislada usa el navegador.
+    Invoke-AzChecked @('config','set','core.enable_broker_on_windows=false','--only-show-errors') | Out-Null
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     & $az.Source login --tenant $TenantId --output none
