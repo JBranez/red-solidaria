@@ -68,7 +68,7 @@ Write-Host "SSMS $ssmsVersion"
 
 $previousPreference = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-$accountText = & $az.Source account show --output json 2>$null
+$accountText = & $az.Source account show --output json --only-show-errors 2>&1
 $accountExitCode = $LASTEXITCODE
 $ErrorActionPreference = $previousPreference
 $needsLogin = ($accountExitCode -ne 0)
@@ -94,7 +94,7 @@ if ($needsLogin) {
     }
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    $accountText = & $az.Source account show --output json 2>$null
+    $accountText = & $az.Source account show --output json --only-show-errors 2>&1
     $accountExitCode = $LASTEXITCODE
     $ErrorActionPreference = $previousPreference
     if ($accountExitCode -ne 0) { throw 'Azure inició sesión, pero no pudo consultar la suscripción. Verifica que la cuenta tenga acceso a Azure for Students.' }
