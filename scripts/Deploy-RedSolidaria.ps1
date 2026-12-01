@@ -142,6 +142,16 @@ try {
         $aclResult = Invoke-RSNative -FilePath (Get-Command icacls.exe).Source -ArgumentList @($SecretsDir,'/inheritance:r','/grant:r',"$($env:USERNAME):(OI)(CI)(F)")
         if ($aclResult.ExitCode -ne 0) { throw ('No se pudieron restringir los permisos de la carpeta de secretos: ' + $aclResult.StdErr) }
     }
+
+    # La VM es la fuente de verdad: una PC nueva reutiliza las credenciales
+    # desplegadas en vez de generar otro MSSQL_SA_PASSWORD para la misma BD.
+    $remoteEnvState = Invoke-Checked ssh @('-i',$deployKey,'-p',"$SshPort",'-o','BatchMode=yes','-o','IdentitiesOnly=yes','-o',"UserKnownHostsFile=$KnownHostsPath",'-o','StrictHostKeyChecking=yes',$Remote,"if [ -s /opt/red-solidaria/.env ]; then printf present; else printf absent; fi")
+    if ($remoteEnvState.Trim() -eq 'present') {
+        $remoteSecretsPath = "${SecretsPath}.remote"
+        Invoke-Checked scp @('-i',$deployKey,'-P',"$SshPort",'-o',"UserKnownHostsFile=$KnownHostsPath",'-o','StrictHostKeyChecking=yes',"${Remote}:/opt/red-solidaria/.env",$remoteSecretsPath)
+        Move-Item -LiteralPath $remoteSecretsPath -Destination $SecretsPath -Force
+    }
+
     $envMap = @{}
     if (Test-Path $SecretsPath) {
         foreach ($line in Get-Content $SecretsPath) {
