@@ -130,7 +130,11 @@ $versionExitCode = $LASTEXITCODE
 $ErrorActionPreference = $previousPreference
 if ($versionExitCode -ne 0) { throw ('Azure CLI no inicia correctamente: ' + ($versionJson -join ' ')) }
 $azVersionData = ($versionJson -join [Environment]::NewLine) | ConvertFrom-Json
-Write-Host "Dependencias listas: Azure CLI $($azVersionData.'azure-cli'), OpenSSH y SSMS."
+$azVersion = [string]$azVersionData.'azure-cli'
+if ([version]$azVersion -lt [version]'2.61.0') {
+    throw "Se requiere Azure CLI 2.61.0 o posterior para el inicio de sesión por navegador; detectado: $azVersion. Actualiza desde winget y vuelve a ejecutar."
+}
+Write-Host "Dependencias listas: Azure CLI $azVersion, OpenSSH y SSMS."
 
 # Descarga solo el conector necesario; evita bajar y extraer el repositorio entero.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

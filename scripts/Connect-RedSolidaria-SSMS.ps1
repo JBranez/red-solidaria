@@ -41,8 +41,8 @@ if (!$az -or !$ssh -or !$keygen) {
 }
 $azVersionData = (& az version -o json 2>$null | ConvertFrom-Json)
 $azVersion = [string]$azVersionData.'azure-cli'
-if ($LASTEXITCODE -ne 0 -or [version]$azVersion -lt [version]'2.60.0') {
-    throw "Azure CLI 2.60.0 o posterior es requerido; detectado: $azVersion"
+if ($LASTEXITCODE -ne 0 -or [version]$azVersion -lt [version]'2.61.0') {
+    throw "Azure CLI 2.61.0 o posterior es requerido para el inicio de sesión por navegador; detectado: $azVersion"
 }
 $previousPreference = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
